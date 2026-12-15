@@ -108,6 +108,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
     buildWebManifestPlugin({
       // Matches the identity browsers already derive from `start_url` for installed production apps
       id: isProductionApp ? publicUrl.pathname : undefined,
+      appTitle: env.APP_TITLE,
       isProductionApp,
     }),
     viteStaticCopy({ targets: WATCHED_STATIC_COPY_TARGETS }),
