@@ -299,6 +299,7 @@ type StateProps = {
   isSelectModeActive?: boolean;
   isReactionPickerOpen?: boolean;
   shouldDisplayGiftsButton?: boolean;
+  shouldConfirmRecordingSend?: boolean;
   isForwarding?: boolean;
   isReplying?: boolean;
   hasSuggestedPost?: boolean;
@@ -464,6 +465,7 @@ const Composer = ({
   isSelectModeActive,
   isReactionPickerOpen,
   shouldDisplayGiftsButton,
+  shouldConfirmRecordingSend,
   isForwarding,
   isReplying,
   hasSuggestedPost,
@@ -645,6 +647,11 @@ const Composer = ({
     isRemoveUnsupportedDialogOpen,
     openRemoveUnsupportedDialog,
     closeRemoveUnsupportedDialog,
+  ] = useFlag();
+  const [
+    isRecordingSendDialogOpen,
+    openRecordingSendDialog,
+    closeRecordingSendDialog,
   ] = useFlag();
 
   const canMediaBeReplaced = isEditingMedia && canEditMedia(editingMessage!);
@@ -2978,6 +2985,11 @@ const Composer = ({
     && (!canAttachMedia || !canSendVoiceByPrivacy
       || (isRecordingVideoMode ? !canSendRoundVideos : !canSendVoices));
 
+  const handleConfirmRecordingSend = useLastCallback(() => {
+    closeRecordingSendDialog();
+    handleSendWithConfirmation();
+  });
+
   const mainButtonHandler = useLastCallback(() => {
     if (isAiRewriteActive) {
       cancelOwnAiRewrite();
@@ -2992,6 +3004,10 @@ const Composer = ({
         onForward?.();
         break;
       case MainButtonState.Send:
+        if (shouldConfirmRecordingSend && activeRecording) {
+          openRecordingSendDialog();
+          break;
+        }
         handleSendWithConfirmation();
         break;
       case MainButtonState.Record: {
@@ -3970,6 +3986,14 @@ const Composer = ({
         confirmHandler={singleMessagePaymentDialogHandler}
       />
       <ConfirmDialog
+        isOpen={isRecordingSendDialogOpen}
+        title={lang('TtConfirmRecordingTitle')}
+        text={lang('TtConfirmRecordingText')}
+        confirmLabel={lang('Send')}
+        confirmHandler={handleConfirmRecordingSend}
+        onClose={closeRecordingSendDialog}
+      />
+      <ConfirmDialog
         isOpen={isRemoveUnsupportedDialogOpen}
         title={lang('RemoveUnsupportedBlocksTitle')}
         text={lang('RemoveUnsupportedBlocksText')}
@@ -4032,7 +4056,9 @@ export default memo(withGlobal<OwnProps>(
       shouldSuggestStickers, shouldSuggestCustomEmoji, shouldUpdateStickerSetOrder, shouldPaidMessageAutoApprove,
       lastRecordMessageMode,
     } = global.settings.byKey;
-    const { shouldCollectDebugLogs, isLiveVoiceTextDisabled } = selectSharedSettings(global);
+    const {
+      shouldCollectDebugLogs, isLiveVoiceTextDisabled, shouldHideGiftButton, shouldConfirmRecordingSend,
+    } = selectSharedSettings(global);
     const language = selectLanguageCode(global);
     const {
       forwardMessages: { messageIds: forwardMessageIds },
@@ -4212,7 +4238,8 @@ export default memo(withGlobal<OwnProps>(
       paymentMessageConfirmDialogKey: tabState.paymentMessageConfirmDialogKey,
       starsBalance,
       isStarsBalanceModalOpen,
-      shouldDisplayGiftsButton: userFullInfo?.shouldDisplayGiftsButton,
+      shouldDisplayGiftsButton: !shouldHideGiftButton && userFullInfo?.shouldDisplayGiftsButton,
+      shouldConfirmRecordingSend,
       disallowedGifts: userFullInfo?.disallowedGifts,
       isAccountFrozen,
       isAppConfigLoaded,

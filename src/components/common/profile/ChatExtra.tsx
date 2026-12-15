@@ -44,6 +44,7 @@ import {
   selectUser,
   selectUserFullInfo,
 } from '../../../global/selectors';
+import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { VTT_PROFILE_NOTE_COLLAPSE, VTT_PROFILE_NOTE_EXPAND } from '../../../util/animations/viewTransitionTypes';
 import buildClassName from '../../../util/buildClassName';
 import { copyTextToClipboard } from '../../../util/clipboard';
@@ -109,6 +110,7 @@ type StateProps = {
   botInviteOwner?: ApiUser;
   canInviteToBot?: boolean;
   canViewSubscribers?: boolean;
+  shouldShowPeerIds?: boolean;
 };
 
 const DEFAULT_MAP_CONFIG = {
@@ -147,6 +149,7 @@ const ChatExtra = ({
   style,
   isInSettings,
   canViewSubscribers,
+  shouldShowPeerIds,
 }: OwnProps & StateProps) => {
   const {
     showNotification,
@@ -528,6 +531,19 @@ const ChatExtra = ({
             <span className="subtitle">{lang('SetUrlPlaceholder')}</span>
           </ListItem>
         )}
+        {shouldShowPeerIds && peerId && (
+          <ListItem
+            icon="hashtag"
+            iconBg="gray"
+            multiline
+            narrow
+            ripple
+            onClick={() => copy(peerId, 'TtPeerIdCopied')}
+          >
+            <span className="title" dir="ltr">{peerId}</span>
+            <span className="subtitle">{lang('TtPeerId')}</span>
+          </ListItem>
+        )}
         {birthday && (
           <UserBirthday key={peerId} birthday={birthday} user={user!} isInSettings={isInSettings} />
         )}
@@ -872,6 +888,7 @@ export default memo(withGlobal<OwnProps>(
       botInviteOwner,
       canInviteToBot,
       canViewSubscribers,
+      shouldShowPeerIds: selectSharedSettings(global).shouldShowPeerIds,
     };
   },
 )(ChatExtra));

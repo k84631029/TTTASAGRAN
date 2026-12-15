@@ -3893,6 +3893,22 @@ export interface LangPair {
   'AdsInfoNewsLaunchTitle': undefined;
   'AdsInfoNewsLaunchText': undefined;
   'AdsInfoNewsLaunchButton': undefined;
+  'TtFeatures': undefined;
+  'TtFeaturesDesc': undefined;
+  'TtFeaturesAbout': undefined;
+  'TtFeaturesKeywords': undefined;
+  'TtFeaturesMessages': undefined;
+  'TtFeaturesInterface': undefined;
+  'TtShowMessageSeconds': undefined;
+  'TtShowPeerIds': undefined;
+  'TtShowPeerIdsDesc': undefined;
+  'TtHideStories': undefined;
+  'TtHideGiftButton': undefined;
+  'TtConfirmRecordingSend': undefined;
+  'TtConfirmRecordingTitle': undefined;
+  'TtConfirmRecordingText': undefined;
+  'TtPeerId': undefined;
+  'TtPeerIdCopied': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6614,6 +6630,9 @@ export interface LangPairWithVariables<V = LangVariable> {
   'AdsInfoNewsPrivateText': {
     'link': V;
   };
+  'TtFeaturesTitle': {
+    'app': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -8512,7 +8531,8 @@ export interface LangKeyGroups {
   };
   'app': {
     keys:
-      | 'ActionBotAllowedFromApp';
+      | 'ActionBotAllowedFromApp'
+      | 'TtFeaturesTitle';
     variables: 'app';
   };
   'amount,from,worth': {

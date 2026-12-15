@@ -5,7 +5,7 @@ import type { ApiStarsAmount, ApiTonAmount } from '../../../api/types';
 import { SettingsScreens } from '../../../types';
 
 import {
-  FAQ_URL, MIN_SHOWN_WALLET_NANOS, PRIVACY_URL, TON_CURRENCY_CODE,
+  FAQ_URL, MIN_SHOWN_WALLET_NANOS, PAGE_TITLE, PRIVACY_URL, TON_CURRENCY_CODE,
 } from '../../../config';
 import { formatStarsAmount } from '../../../global/helpers/payments';
 import {
@@ -130,6 +130,16 @@ const SettingsMain = ({
             />
           </Island>
         )}
+
+        <Island>
+          <Row
+            before={<RowIcon name="stars-filled" color="red" />}
+            title={lang('TtFeaturesTitle', { app: PAGE_TITLE })}
+            subtitle={lang('TtFeaturesDesc')}
+            dividerInset={RowDividerInset.IconCompact}
+            onClick={() => openSettingsScreen({ screen: SettingsScreens.CustomFeatures })}
+          />
+        </Island>
 
         <Island>
           <Row

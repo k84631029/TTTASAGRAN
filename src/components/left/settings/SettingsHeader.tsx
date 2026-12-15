@@ -4,6 +4,8 @@ import { getActions } from '../../../global';
 import type { Signal } from '../../../util/signals';
 import { SettingsScreens } from '../../../types';
 
+import { PAGE_TITLE } from '../../../config';
+
 import useAppLayout from '../../../hooks/useAppLayout';
 import useLang from '../../../hooks/useLang';
 import useMultiClick from '../../../hooks/useMultiClick';
@@ -174,6 +176,8 @@ const SettingsHeader = ({
         return <h3>{lang('MenuAnimations')}</h3>;
       case SettingsScreens.KeyboardShortcuts:
         return <h3>{lang('KeyboardShortcuts')}</h3>;
+      case SettingsScreens.CustomFeatures:
+        return <h3>{lang('TtFeaturesTitle', { app: PAGE_TITLE })}</h3>;
 
       case SettingsScreens.ActiveSessions:
         return <h3>{lang('SessionsTitle')}</h3>;

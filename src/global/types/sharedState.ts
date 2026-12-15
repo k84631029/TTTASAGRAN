@@ -54,4 +54,9 @@ export interface SharedSettings {
   isSpeechParagraphsDisabled?: boolean;
   lastSpeechLanguage?: string;
   isNewsFeedExpanded?: boolean;
+  shouldShowMessageSeconds?: boolean;
+  shouldShowPeerIds?: boolean;
+  shouldHideStories?: boolean;
+  shouldHideGiftButton?: boolean;
+  shouldConfirmRecordingSend?: boolean;
 }

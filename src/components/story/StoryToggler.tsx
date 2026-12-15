@@ -9,6 +9,7 @@ import type { StoryUpload } from '../../types';
 
 import { ANIMATION_END_DELAY, PREVIEW_AVATAR_COUNT } from '../../config';
 import { selectIsForumPanelOpen, selectPerformanceSettingsValue, selectTabState } from '../../global/selectors';
+import { selectSharedSettings } from '../../global/selectors/sharedState';
 import { compact } from '../../util/iteratees';
 import { animateClosing, animateOpening, ANIMATION_DURATION } from './helpers/ribbonAnimation';
 import { getLastStoryUploadByPeerId, mergeStoryUploadPeerIds } from './helpers/storyUploads';
@@ -194,7 +195,7 @@ export default memo(withGlobal<OwnProps>((global, { isArchived }): Complete<Stat
   return {
     currentUserId: global.currentUserId!,
     orderedPeerIds: isArchived ? archived : active,
-    isShown: isArchived ? !isArchivedRibbonShown : !isRibbonShown,
+    isShown: !selectSharedSettings(global).shouldHideStories && (isArchived ? !isArchivedRibbonShown : !isRibbonShown),
     isForumPanelOpen,
     withAnimation,
     usersById: global.users.byId,

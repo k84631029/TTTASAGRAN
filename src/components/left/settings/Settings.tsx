@@ -27,6 +27,7 @@ import SettingsActiveSessions from './SettingsActiveSessions';
 import SettingsActiveWebsites from './SettingsActiveWebsites';
 import SettingsAutoDeleteMessages from './SettingsAutoDeleteMessages';
 import SettingsCustomEmoji from './SettingsCustomEmoji';
+import SettingsCustomFeatures from './SettingsCustomFeatures';
 import SettingsDataStorage from './SettingsDataStorage';
 import SettingsDoNotTranslate from './SettingsDoNotTranslate';
 import SettingsEditProfile from './SettingsEditProfile';
@@ -571,6 +572,14 @@ const Settings = ({
       case SettingsScreens.KeyboardShortcuts:
         return (
           <SettingsKeyboardShortcuts
+            isActive={isScreenActive}
+            onReset={handleReset}
+          />
+        );
+
+      case SettingsScreens.CustomFeatures:
+        return (
+          <SettingsCustomFeatures
             isActive={isScreenActive}
             onReset={handleReset}
           />

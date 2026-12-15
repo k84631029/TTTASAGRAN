@@ -110,6 +110,14 @@ export const SETTINGS_SEARCH_SECTIONS: SettingsSearchSection[] = [
     iconBg: 'purple',
   },
   {
+    screen: SettingsScreens.CustomFeatures,
+    parent: SettingsScreens.Main,
+    titleKey: 'TtFeatures',
+    keywordsKey: 'TtFeaturesKeywords',
+    icon: 'stars-filled',
+    iconBg: 'red',
+  },
+  {
     screen: SettingsScreens.Stickers,
     parent: SettingsScreens.Main,
     titleKey: 'MenuStickers',
@@ -365,6 +373,10 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     'SettingsPerformanceRightColumn', 'SettingsPerformanceTextStreaming', 'SettingsPerformanceAnimatedEmoji',
     'SettingsPerformanceLoopStickers', 'SettingsPerformanceReactionEffects', 'SettingsPerformanceStickerEffects',
     'SettingsPerformanceAutoplayGif', 'SettingsPerformanceAutoplayVideo',
+  ]),
+
+  ...buildEntries(SettingsScreens.CustomFeatures, [
+    'TtShowMessageSeconds', 'TtConfirmRecordingSend', 'TtShowPeerIds', 'TtHideStories', 'TtHideGiftButton',
   ]),
 
   ...buildEntries(SettingsScreens.Stickers, ['SuggestStickers', 'InstalledStickersDynamicPackOrder']),

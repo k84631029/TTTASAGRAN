@@ -299,9 +299,9 @@ export default memo(withGlobal<OwnProps>(
       },
       archiveSettings,
     } = global;
-    const { animationLevel } = selectSharedSettings(global);
+    const { animationLevel, shouldHideStories } = selectSharedSettings(global);
     const { shouldSkipHistoryAnimations, activeChatFolder, unreadOnlyFolderIds } = selectTabState(global);
-    const { storyViewer: { isRibbonShown: isStoryRibbonShown } } = selectTabState(global);
+    const { storyViewer: { isRibbonShown } } = selectTabState(global);
 
     return {
       chatFoldersById,
@@ -317,7 +317,7 @@ export default memo(withGlobal<OwnProps>(
       maxFolderInvites: selectCurrentLimit(global, 'chatlistInvites'),
       maxChatLists: selectCurrentLimit(global, 'chatlistJoined'),
       archiveSettings,
-      isStoryRibbonShown,
+      isStoryRibbonShown: isRibbonShown && !shouldHideStories,
     };
   },
 )(ChatFolders));

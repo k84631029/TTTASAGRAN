@@ -36,6 +36,7 @@ type OwnProps = {
   isTranslated?: boolean;
   isPinned?: boolean;
   withFullDate?: boolean;
+  withSeconds?: boolean;
   isMessagePrimaryEditedDateEnabled: boolean;
   effectEmoji?: string;
   onClick: (e: React.MouseEvent<HTMLDivElement>) => void;
@@ -57,6 +58,7 @@ const MessageMeta = ({
   isTranslated,
   isPinned,
   withFullDate,
+  withSeconds,
   effectEmoji,
   onClick,
   onTranslationClick,
@@ -143,7 +145,7 @@ const MessageMeta = ({
       return formatEditedDate(lang, message.date, message.editDate!, withFullDate, message.isVideoProcessingPending);
     }
 
-    const time = formatDateTime(lang, secondsToDate(message.date), { time: 'short' });
+    const time = formatDateTime(lang, secondsToDate(message.date), { time: withSeconds ? 'long' : 'short' });
     const baseDate = !withFullDate
       ? time
       : formatCompactTimestamp(lang, secondsToDate(message.forwardInfo?.date || message.date), { withTime: true });
@@ -155,7 +157,7 @@ const MessageMeta = ({
     return baseDate;
   }, [
     lang, message.date, message.editDate, message.forwardInfo?.date, message.isVideoProcessingPending,
-    repeatPeriodText, shouldShowPrimaryEditedDate, withFullDate,
+    repeatPeriodText, shouldShowPrimaryEditedDate, withFullDate, withSeconds,
   ]);
 
   const fullClassName = buildClassName(
