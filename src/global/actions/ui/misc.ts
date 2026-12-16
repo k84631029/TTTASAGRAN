@@ -7,6 +7,7 @@ import {
   DEBUG, GLOBAL_STATE_CACHE_CUSTOM_EMOJI_LIMIT, PAGE_TITLE,
   PAGE_TITLE_TAURI,
 } from '../../../config';
+import { CURRENT_APP_UPDATES, fetchLatestAppUpdates } from '../../../util/appUpdates';
 import { IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { IS_WAVE_TRANSFORM_SUPPORTED } from '../../../util/browser/windowEnvironment';
 import { getAllMultitabTokens, getCurrentTabId, reestablishMasterToSelf } from '../../../util/establishMultitabRole';
@@ -777,6 +778,14 @@ addActionHandler('closeMapModal', (global, actions, payload): ActionReturnType =
 });
 
 addActionHandler('checkAppVersion', (global): ActionReturnType => {
+  void fetchLatestAppUpdates().then((latest) => {
+    if (!latest || latest.version <= CURRENT_APP_UPDATES.version) return;
+
+    global = getGlobal();
+    global = { ...global, isAppUpdateAvailable: true };
+    setGlobal(global);
+  });
+
   fetch(`${APP_VERSION_URL}?${Date.now()}`)
     .then((response) => response.text())
     .then((version) => {

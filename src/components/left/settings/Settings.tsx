@@ -25,6 +25,7 @@ import PrivacyMessages from './PrivacyMessages';
 import SettingsSearch from './search/SettingsSearch';
 import SettingsActiveSessions from './SettingsActiveSessions';
 import SettingsActiveWebsites from './SettingsActiveWebsites';
+import SettingsAppUpdates from './SettingsAppUpdates';
 import SettingsAutoDeleteMessages from './SettingsAutoDeleteMessages';
 import SettingsCustomEmoji from './SettingsCustomEmoji';
 import SettingsCustomFeatures from './SettingsCustomFeatures';
@@ -580,6 +581,14 @@ const Settings = ({
       case SettingsScreens.CustomFeatures:
         return (
           <SettingsCustomFeatures
+            isActive={isScreenActive}
+            onReset={handleReset}
+          />
+        );
+
+      case SettingsScreens.AppUpdates:
+        return (
+          <SettingsAppUpdates
             isActive={isScreenActive}
             onReset={handleReset}
           />

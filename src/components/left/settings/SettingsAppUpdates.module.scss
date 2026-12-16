@@ -1,0 +1,21 @@
+.version {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.features {
+  margin: 0;
+  padding-block: 0 0.75rem;
+  padding-inline: 2.25rem 1rem;
+}
+
+.feature {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.updateButton {
+  padding-block: 0 1rem;
+  padding-inline: 1rem;
+}

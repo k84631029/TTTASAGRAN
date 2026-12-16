@@ -3979,6 +3979,17 @@ export interface LangPair {
   'TtOpenByIdButton': undefined;
   'TtOpenByIdAbout': undefined;
   'TtOpenByIdNotFound': undefined;
+  'TtUpdates': undefined;
+  'TtUpdatesKeywords': undefined;
+  'TtUpdatesCurrent': undefined;
+  'TtUpdatesCheck': undefined;
+  'TtUpdatesChecking': undefined;
+  'TtUpdatesUpToDate': undefined;
+  'TtUpdatesAvailable': undefined;
+  'TtUpdatesFailed': undefined;
+  'TtUpdatesInstall': undefined;
+  'TtUpdatesHistory': undefined;
+  'TtUpdatesAbout': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6741,6 +6752,16 @@ export interface LangPairWithVariables<V = LangVariable> {
   'TtImpersonationWarning': {
     'name': V;
   };
+  'TtUpdatesVersion': {
+    'version': V;
+  };
+  'TtUpdatesNew': {
+    'version': V;
+  };
+  'TtUpdatesRelease': {
+    'version': V;
+    'title': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -9330,6 +9351,17 @@ export interface LangKeyGroups {
     keys:
       | 'TtNewLoginText';
     variables: 'device' | 'location';
+  };
+  'version': {
+    keys:
+      | 'TtUpdatesVersion'
+      | 'TtUpdatesNew';
+    variables: 'version';
+  };
+  'title,version': {
+    keys:
+      | 'TtUpdatesRelease';
+    variables: 'title' | 'version';
   };
 }
 

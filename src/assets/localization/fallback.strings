@@ -5330,3 +5330,17 @@
 "TtOpenByIdButton" = "فتح";
 "TtOpenByIdAbout" = "يفتح الحساب أو القروب إذا كان معروف لتطبيقك، يعني بينكم محادثة أو قروب مشترك.";
 "TtOpenByIdNotFound" = "الحساب مو معروف لتطبيقك. لازم يكون بينكم محادثة أو قروب مشترك.";
+"TtUpdates" = "التحديثات";
+"TtUpdatesVersion" = "الإصدار {version}";
+"TtUpdatesKeywords" = "تحديث, تحديثات, إصدار, نسخة, جديد, update";
+"TtUpdatesCurrent" = "إصدارك الحالي";
+"TtUpdatesCheck" = "بحث عن تحديث";
+"TtUpdatesChecking" = "جاري البحث...";
+"TtUpdatesUpToDate" = "عندك آخر إصدار ✅";
+"TtUpdatesAvailable" = "فيه تحديث جديد 🎉";
+"TtUpdatesFailed" = "ما قدرت أوصل للسيرفر، جرّب مرة ثانية";
+"TtUpdatesNew" = "الجديد في الإصدار {version}";
+"TtUpdatesInstall" = "تحديث الآن";
+"TtUpdatesHistory" = "سجل التحديثات";
+"TtUpdatesRelease" = "الإصدار {version} · {title}";
+"TtUpdatesAbout" = "التطبيق يشيّك على التحديثات لحاله كل فترة، ولما ينزل جديد يطلع لك زر التحديث في القائمة.";

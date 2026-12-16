@@ -178,6 +178,8 @@ const SettingsHeader = ({
         return <h3>{lang('KeyboardShortcuts')}</h3>;
       case SettingsScreens.CustomFeatures:
         return <h3>{lang('TtFeaturesTitle', { app: PAGE_TITLE })}</h3>;
+      case SettingsScreens.AppUpdates:
+        return <h3>{lang('TtUpdates')}</h3>;
 
       case SettingsScreens.ActiveSessions:
         return <h3>{lang('SessionsTitle')}</h3>;

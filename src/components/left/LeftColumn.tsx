@@ -227,6 +227,7 @@ function LeftColumn({
         case SettingsScreens.Stickers:
         case SettingsScreens.Experimental:
         case SettingsScreens.CustomFeatures:
+        case SettingsScreens.AppUpdates:
           openSettingsScreen({ screen: SettingsScreens.Main });
           return;
 

@@ -14,6 +14,7 @@ import {
   selectIsPremiumPurchaseBlocked,
   selectIsWalletAvailable,
 } from '../../../global/selectors';
+import { CURRENT_APP_UPDATES } from '../../../util/appUpdates';
 import { IS_ANDROID, IS_IOS } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
 import { formatStarsAsIcon, formatTonAsIcon, formatTonNumber } from '../../../util/localization/format';
@@ -138,6 +139,13 @@ const SettingsMain = ({
             subtitle={lang('TtFeaturesDesc')}
             dividerInset={RowDividerInset.IconCompact}
             onClick={() => openSettingsScreen({ screen: SettingsScreens.CustomFeatures })}
+          />
+          <Row
+            before={<RowIcon name="reload" color="green" />}
+            title={lang('TtUpdates')}
+            subtitle={lang('TtUpdatesVersion', { version: CURRENT_APP_UPDATES.version })}
+            dividerInset={RowDividerInset.IconCompact}
+            onClick={() => openSettingsScreen({ screen: SettingsScreens.AppUpdates })}
           />
         </Island>
 

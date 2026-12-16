@@ -110,6 +110,14 @@ export const SETTINGS_SEARCH_SECTIONS: SettingsSearchSection[] = [
     iconBg: 'purple',
   },
   {
+    screen: SettingsScreens.AppUpdates,
+    parent: SettingsScreens.Main,
+    titleKey: 'TtUpdates',
+    keywordsKey: 'TtUpdatesKeywords',
+    icon: 'reload',
+    iconBg: 'green',
+  },
+  {
     screen: SettingsScreens.CustomFeatures,
     parent: SettingsScreens.Main,
     titleKey: 'TtFeatures',
@@ -383,6 +391,7 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     'TtUndoSendFeature', 'TtChatStatsFeature', 'TtAdminListFeature', 'TtNewLoginFeature', 'TtImpersonationFeature',
     'TtOpenById',
   ]),
+  ...buildEntries(SettingsScreens.AppUpdates, ['TtUpdatesCheck', 'TtUpdatesHistory']),
 
   ...buildEntries(SettingsScreens.Stickers, ['SuggestStickers', 'InstalledStickersDynamicPackOrder']),
   ...buildEntries(SettingsScreens.Stickers, ['ChooseStickerMyStickerSets'], { requires: 'areStickerSetsLoaded' }),

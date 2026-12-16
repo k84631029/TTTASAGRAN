@@ -8,6 +8,7 @@ import { defineConfig, loadEnv, normalizePath, type Plugin, type PluginOption, t
 import { type Target, viteStaticCopy } from 'vite-plugin-static-copy';
 import { watchAndRun } from 'vite-plugin-watch-and-run';
 
+import buildAppUpdatesPlugin from './plugins/appUpdates.ts';
 import browserslistToEsbuild from './plugins/browserslistToEsbuild.ts';
 import buildGitInfoPlugin from './plugins/gitInfo.ts';
 import buildWebManifestPlugin from './plugins/webManifest.ts';
@@ -105,6 +106,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
       isDevelopmentMode,
       rootDir: DIR_NAME,
     }),
+    buildAppUpdatesPlugin(resolve(DIR_NAME, 'src/assets/updates/appUpdates.json')),
     buildWebManifestPlugin({
       // Matches the identity browsers already derive from `start_url` for installed production apps
       id: isProductionApp ? publicUrl.pathname : undefined,
