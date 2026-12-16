@@ -75,6 +75,7 @@ import Icon from '../icons/Icon';
 import QrIcon from '../icons/QrIcon';
 import SafeLink from '../SafeLink';
 import BusinessHours from './BusinessHours';
+import ProfileExtraTools from './ProfileExtraTools';
 import UserBirthday from './UserBirthday';
 
 import styles from './ChatExtra.module.scss';
@@ -558,6 +559,7 @@ const ChatExtra = ({
             <span className="subtitle">{lang('TtPeerIdLink')}</span>
           </ListItem>
         )}
+        {!isOwnProfile && !isInSettings && <ProfileExtraTools chatId={chatOrUserId} />}
         {birthday && (
           <UserBirthday key={peerId} birthday={birthday} user={user!} isInSettings={isInSettings} />
         )}

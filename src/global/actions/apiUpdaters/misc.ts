@@ -1,6 +1,8 @@
 import type { ActionReturnType } from '../../types';
+import { SettingsScreens } from '../../../types';
 
 import { SERVICE_NOTIFICATIONS_USER_ID } from '../../../config';
+import { getCurrentTabId } from '../../../util/establishMultitabRole';
 import { applyLangPackDifference, getTranslationFn, requestLangPackDifference } from '../../../util/localization';
 import { isChatChannel, selectTabBrowserState } from '../../helpers';
 import { getPeerTitle } from '../../helpers/peers';
@@ -31,6 +33,9 @@ import {
   selectPeerStory,
   selectTabState,
 } from '../../selectors';
+import { selectSharedSettings } from '../../selectors/sharedState';
+
+const NEW_LOGIN_ALERT_DURATION_MS = 15000;
 
 addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
   switch (update['@type']) {
@@ -99,6 +104,22 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
     case 'updateNewAuthorization': {
       // Load more info about this session
       actions.loadAuthorizations();
+
+      if (selectSharedSettings(global).shouldAlertNewLogin) {
+        const { device, location } = update;
+        actions.showNotification({
+          title: { key: 'TtNewLoginTitle' },
+          message: { key: 'TtNewLoginText', variables: { device: device || '?', location: location || '?' } },
+          actionText: { key: 'TtNewLoginAction' },
+          action: {
+            action: 'openSettingsScreen',
+            payload: { screen: SettingsScreens.ActiveSessions, tabId: getCurrentTabId() },
+          },
+          duration: NEW_LOGIN_ALERT_DURATION_MS,
+          icon: 'warning',
+          tabId: getCurrentTabId(),
+        });
+      }
       break;
     }
 

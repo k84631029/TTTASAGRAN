@@ -379,7 +379,9 @@ export const SETTINGS_SEARCH_ENTRIES: SettingsSearchEntry[] = [
     'TtShowMessageSeconds', 'TtConfirmRecordingSend', 'TtShowPeerIds', 'TtHideStories', 'TtHideGiftButton',
     'TtGhostTimed', 'TtKeepDeletedMessages', 'TtKeepEditHistory', 'TtNotifyDeletedMessages',
     'TtNotifyEditedMessages', 'TtStoreCatalog', 'TtStoreUcPrices', 'TtConfirmMessageSend', 'TtConfirmStickerSend',
-    'TtHighlightMentions', 'TtHighlightAdmins', 'TtHighlightMentionChats', 'TtPostTemplates',
+    'TtHighlightMentions', 'TtHighlightAdmins', 'TtHighlightMentionChats', 'TtPostTemplates', 'TtForwardShortcuts',
+    'TtUndoSendFeature', 'TtChatStatsFeature', 'TtAdminListFeature', 'TtNewLoginFeature', 'TtImpersonationFeature',
+    'TtOpenById',
   ]),
 
   ...buildEntries(SettingsScreens.Stickers, ['SuggestStickers', 'InstalledStickersDynamicPackOrder']),

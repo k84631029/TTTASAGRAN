@@ -1,0 +1,23 @@
+@use "../../../styles/mixins";
+
+.root {
+  @include mixins.middle-header-pane-content;
+
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  justify-content: center;
+
+  height: auto;
+  padding-inline: 1rem;
+
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-error);
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  flex-shrink: 0;
+  font-size: 1.125rem;
+}

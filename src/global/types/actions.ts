@@ -2690,6 +2690,12 @@ export interface ActionPayloads {
     audioItem?: PlaybackItemRef;
     groupedId?: string;
     withMyScore?: boolean;
+    noAuthors?: boolean;
+  } & WithTabId;
+  resendMessages: {
+    chatId: string;
+    threadId: ThreadId;
+    messageIds: number[];
   } & WithTabId;
   openForwardMenuForSelectedMessages: WithTabId | undefined;
   setForwardChatOrTopic: {

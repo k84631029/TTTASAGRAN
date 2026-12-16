@@ -2500,6 +2500,45 @@ export async function findFirstMessageIdAfterDate({
   return result.messages[0].id;
 }
 
+export async function fetchChatHistoryStats({ chat }: { chat: ApiChat }) {
+  const peer = buildInputPeer(chat.id, chat.accessHash);
+  const [latest, oldest] = await Promise.all([
+    invokeRequest(new GramJs.messages.GetHistory({
+      peer,
+      limit: 1,
+      offsetId: DEFAULT_PRIMITIVES.INT,
+      offsetDate: DEFAULT_PRIMITIVES.INT,
+      addOffset: DEFAULT_PRIMITIVES.INT,
+      maxId: DEFAULT_PRIMITIVES.INT,
+      minId: DEFAULT_PRIMITIVES.INT,
+      hash: DEFAULT_PRIMITIVES.BIGINT,
+    })),
+    // Offset 1 with a negative add offset returns the oldest message
+    invokeRequest(new GramJs.messages.GetHistory({
+      peer,
+      limit: 1,
+      offsetId: 1,
+      offsetDate: DEFAULT_PRIMITIVES.INT,
+      addOffset: -1,
+      maxId: DEFAULT_PRIMITIVES.INT,
+      minId: DEFAULT_PRIMITIVES.INT,
+      hash: DEFAULT_PRIMITIVES.BIGINT,
+    })),
+  ]);
+
+  if (!latest || latest instanceof GramJs.messages.MessagesNotModified) return undefined;
+
+  const count = latest instanceof GramJs.messages.Messages ? latest.messages.length : latest.count;
+  const firstMessage = oldest && !(oldest instanceof GramJs.messages.MessagesNotModified)
+    ? oldest.messages.find((message) => !(message instanceof GramJs.MessageEmpty))
+    : undefined;
+
+  return {
+    count,
+    firstMessageDate: firstMessage && 'date' in firstMessage ? firstMessage.date : undefined,
+  };
+}
+
 export async function fetchScheduledHistory({ chat }: { chat: ApiChat }) {
   const { id, accessHash } = chat;
 

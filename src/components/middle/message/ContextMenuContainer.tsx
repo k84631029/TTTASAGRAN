@@ -83,6 +83,7 @@ import {
   selectWebPageFromMessage,
 } from '../../../global/selectors';
 import { selectMessageDownloadableMedia } from '../../../global/selectors/media';
+import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { selectSavedDialogIdFromMessage, selectThreadInfo } from '../../../global/selectors/threads';
 import buildClassName from '../../../util/buildClassName';
 import { copyTextToClipboard } from '../../../util/clipboard';
@@ -124,6 +125,7 @@ export type OwnProps = {
 };
 
 type StateProps = {
+  canUseForwardShortcuts?: boolean;
   poll?: ApiMessagePoll;
   webPage?: ApiWebPage;
   story?: ApiTypeStory;
@@ -228,6 +230,7 @@ const ContextMenuContainer = ({
   isPrivate,
   isCurrentUserPremium,
   canForward,
+  canUseForwardShortcuts,
   canRepostToStory,
   canBuyPremium,
   canFaveSticker,
@@ -277,6 +280,7 @@ const ContextMenuContainer = ({
     startEditingMessage,
     pinMessage,
     openForwardMenu,
+    resendMessages,
     openReplyMenu,
     faveSticker,
     unfaveSticker,
@@ -631,6 +635,18 @@ const ContextMenuContainer = ({
     }
   });
 
+  const getMessageIdsForAction = () => (album?.messages ? album.messages.map(({ id }) => id) : [message.id]);
+
+  const handleForwardWithoutAuthor = useLastCallback(() => {
+    closeMenu();
+    openForwardMenu({ fromChatId: message.chatId, messageIds: getMessageIdsForAction(), noAuthors: true });
+  });
+
+  const handleResend = useLastCallback(() => {
+    closeMenu();
+    resendMessages({ chatId: message.chatId, threadId, messageIds: getMessageIdsForAction() });
+  });
+
   const handleFaveSticker = useLastCallback(() => {
     closeMenu();
     faveSticker({ sticker: message.content.sticker! });
@@ -865,6 +881,7 @@ const ContextMenuContainer = ({
         canEdit={canEdit}
         canAppendTodoList={canAppendTodoList}
         canForward={canForward}
+        canUseForwardShortcuts={canUseForwardShortcuts}
         canRepostToStory={canRepostToStory}
         canFaveSticker={canFaveSticker}
         canUnfaveSticker={canUnfaveSticker}
@@ -903,6 +920,8 @@ const ContextMenuContainer = ({
         onPin={handlePin}
         onUnpin={handleUnpin}
         onForward={handleForward}
+        onForwardWithoutAuthor={handleForwardWithoutAuthor}
+        onResend={handleResend}
         onRepostToStory={handleRepostToStory}
         onDelete={handleDelete}
         onReport={handleReport}
@@ -1092,6 +1111,7 @@ export default memo(withGlobal<OwnProps>(
       && message.content.todo?.todo.items?.length < todoItemsMax;
 
     return {
+      canUseForwardShortcuts: selectSharedSettings(global).shouldShowForwardShortcuts,
       chat,
       availableReactions,
       topReactions,

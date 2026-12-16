@@ -692,7 +692,7 @@ addActionHandler('openReplyMenu', (global, actions, payload): ActionReturnType =
 
 addActionHandler('openForwardMenu', (global, actions, payload): ActionReturnType => {
   const {
-    fromChatId, messageIds, storyId, audioItem, groupedId, withMyScore, tabId = getCurrentTabId(),
+    fromChatId, messageIds, storyId, audioItem, groupedId, withMyScore, noAuthors, tabId = getCurrentTabId(),
   } = payload;
   let groupedMessageIds;
   if (groupedId) {
@@ -711,9 +711,30 @@ addActionHandler('openForwardMenu', (global, actions, payload): ActionReturnType
       storyId,
       audioItem,
       withMyScore,
+      noAuthors,
     },
     isShareMessageModalShown: true,
   }, tabId);
+});
+
+addActionHandler('resendMessages', (global, actions, payload): ActionReturnType => {
+  const {
+    chatId, threadId, messageIds, tabId = getCurrentTabId(),
+  } = payload;
+  if (!selectCanForwardMessages(global, chatId, messageIds)) return;
+
+  global = updateTabState(global, {
+    forwardMessages: {
+      fromChatId: chatId,
+      messageIds,
+      toChatId: chatId,
+      toThreadId: threadId,
+      noAuthors: true,
+    },
+  }, tabId);
+  setGlobal(global);
+
+  actions.forwardMessages({ tabId });
 });
 
 addActionHandler('changeRecipient', (global, actions, payload): ActionReturnType => {

@@ -30,6 +30,7 @@ import BotAdPane from './panes/BotAdPane';
 import BotVerificationPane from './panes/BotVerificationPane';
 import ChatReportPane from './panes/ChatReportPane';
 import HeaderPinnedMessage from './panes/HeaderPinnedMessage';
+import ImpersonationPane from './panes/ImpersonationPane';
 import PaidMessageChargePane from './panes/PaidMessageChargePane';
 
 import styles from './MiddleHeaderPanesIsland.module.scss';
@@ -105,12 +106,13 @@ const MiddleHeaderPanesIsland = ({
   const [getBotAdState, setBotAdState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
   const [getBotVerificationState, setBotVerificationState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
   const [getPaidMessageChargeState, setPaidMessageChargeState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
+  const [getImpersonationState, setImpersonationState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
 
   const isGroupCallShown = threadId === MAIN_THREAD_ID && !chat?.isForum;
 
   const paneStateGetters = [
     isGroupCallShown ? getGroupCallState : getFallbackPaneState,
-    getChatReportState, getBotVerificationState,
+    getChatReportState, getImpersonationState, getBotVerificationState,
     getPinnedState, getBotAdState, getPaidMessageChargeState,
   ];
   const expectedReportCount = paneStateGetters.filter((getter) => getter !== getFallbackPaneState).length;
@@ -375,7 +377,7 @@ const MiddleHeaderPanesIsland = ({
     settleRef.current = settle;
     settle();
   }, [cacheKey, getGroupCallState, getPinnedState,
-    getChatReportState, getBotAdState, getBotVerificationState, getPaidMessageChargeState]);
+    getChatReportState, getImpersonationState, getBotAdState, getBotVerificationState, getPaidMessageChargeState]);
 
   if (!shouldRender) return undefined;
 
@@ -404,6 +406,10 @@ const MiddleHeaderPanesIsland = ({
         isAutoArchived={settings?.isAutoArchived}
         botInviterId={settings?.botInviterId}
         onPaneStateChange={setChatReportState}
+      />
+      <ImpersonationPane
+        peerId={chatId}
+        onPaneStateChange={setImpersonationState}
       />
       <BotVerificationPane
         peerId={chatId}

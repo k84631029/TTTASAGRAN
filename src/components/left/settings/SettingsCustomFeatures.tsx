@@ -1,11 +1,13 @@
-import { memo } from '../../../lib/teact/teact';
-import { getActions, withGlobal } from '../../../global';
+import type { ChangeEvent } from 'react';
+import { memo, useState } from '../../../lib/teact/teact';
+import { getActions, getGlobal, withGlobal } from '../../../global';
 
 import type { SharedSettings } from '../../../global/types';
 import type { IconName } from '../../../types/icons';
 import type { RegularLangKey } from '../../../types/language';
 import type { IconBackdropColor } from '../../gili/primitives/IconBackdrop';
 
+import { selectPeer } from '../../../global/selectors';
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { formatDateTime } from '../../../util/localization/dateFormat';
 
@@ -15,7 +17,11 @@ import useLang from '../../../hooks/useLang';
 import Island, { IslandDescription, IslandTitle } from '../../gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
 import Switch from '../../gili/primitives/Switch';
+import Button from '../../ui/Button';
+import InputText from '../../ui/InputText';
 import SettingsStoreTools from './SettingsStoreTools';
+
+import styles from './SettingsCustomFeatures.module.scss';
 
 type OwnProps = {
   isActive?: boolean;
@@ -25,7 +31,9 @@ type OwnProps = {
 type FeatureKey = 'shouldShowMessageSeconds' | 'shouldConfirmRecordingSend' | 'shouldShowPeerIds'
   | 'shouldHideStories' | 'shouldHideGiftButton' | 'shouldKeepDeletedMessages' | 'shouldKeepEditHistory'
   | 'shouldNotifyDeletedMessages' | 'shouldNotifyEditedMessages' | 'shouldConfirmMessageSend'
-  | 'shouldConfirmStickerSend' | 'shouldHighlightMentions' | 'shouldHighlightAdmins' | 'shouldHighlightMentionChats';
+  | 'shouldConfirmStickerSend' | 'shouldHighlightMentions' | 'shouldHighlightAdmins' | 'shouldHighlightMentionChats'
+  | 'shouldShowForwardShortcuts' | 'shouldUndoSend' | 'shouldShowChatStats' | 'shouldShowAdminList'
+  | 'shouldAlertNewLogin' | 'shouldWarnImpersonators';
 
 type StateProps = Pick<SharedSettings, FeatureKey | 'ghostChatIds' | 'ghostUntil'>;
 
@@ -58,6 +66,20 @@ const MESSAGE_FEATURES: FeatureRow[] = [
   {
     key: 'shouldHighlightAdmins', icon: 'admin', color: 'orange', titleKey: 'TtHighlightAdmins',
   },
+  {
+    key: 'shouldShowForwardShortcuts',
+    icon: 'forward',
+    color: 'green',
+    titleKey: 'TtForwardShortcuts',
+    subtitleKey: 'TtForwardShortcutsDesc',
+  },
+  {
+    key: 'shouldUndoSend',
+    icon: 'reload',
+    color: 'purple',
+    titleKey: 'TtUndoSendFeature',
+    subtitleKey: 'TtUndoSendFeatureDesc',
+  },
 ];
 
 const INTERFACE_FEATURES: FeatureRow[] = [
@@ -76,6 +98,33 @@ const INTERFACE_FEATURES: FeatureRow[] = [
   },
   {
     key: 'shouldHighlightMentionChats', icon: 'mention', color: 'purple', titleKey: 'TtHighlightMentionChats',
+  },
+  {
+    key: 'shouldShowChatStats',
+    icon: 'calendar',
+    color: 'blue',
+    titleKey: 'TtChatStatsFeature',
+    subtitleKey: 'TtChatStatsFeatureDesc',
+  },
+  {
+    key: 'shouldShowAdminList',
+    icon: 'admin',
+    color: 'orange',
+    titleKey: 'TtAdminListFeature',
+    subtitleKey: 'TtAdminListFeatureDesc',
+  },
+];
+
+const SECURITY_FEATURES: FeatureRow[] = [
+  {
+    key: 'shouldAlertNewLogin', icon: 'warning', color: 'red', titleKey: 'TtNewLoginFeature',
+  },
+  {
+    key: 'shouldWarnImpersonators',
+    icon: 'warning',
+    color: 'orange',
+    titleKey: 'TtImpersonationFeature',
+    subtitleKey: 'TtImpersonationFeatureDesc',
   },
 ];
 
@@ -115,9 +164,11 @@ const SettingsCustomFeatures = ({
   onReset,
   ...settings
 }: OwnProps & StateProps) => {
-  const { setSharedSettingOption } = getActions();
+  const { setSharedSettingOption, openChat, showNotification } = getActions();
 
   const lang = useLang();
+
+  const [peerIdToOpen, setPeerIdToOpen] = useState('');
 
   useHistoryBack({
     isActive,
@@ -135,6 +186,19 @@ const SettingsCustomFeatures = ({
 
   function toggleTimedGhost() {
     setSharedSettingOption({ ghostUntil: isTimedGhostActive ? undefined : Date.now() + GHOST_DURATION_MS });
+  }
+
+  function openPeerById() {
+    const id = peerIdToOpen.trim();
+    if (!id) return;
+
+    if (!selectPeer(getGlobal(), id)) {
+      showNotification({ message: { key: 'TtOpenByIdNotFound' } });
+      return;
+    }
+
+    openChat({ id });
+    setPeerIdToOpen('');
   }
 
   function clearGhostChats() {
@@ -169,6 +233,29 @@ const SettingsCustomFeatures = ({
       <Island>
         {INTERFACE_FEATURES.map(renderFeature)}
       </Island>
+
+      <IslandTitle>{lang('TtFeaturesSecurity')}</IslandTitle>
+      <Island>
+        {SECURITY_FEATURES.map(renderFeature)}
+      </Island>
+
+      <IslandTitle>{lang('TtOpenById')}</IslandTitle>
+      <Island>
+        <div className={styles.form}>
+          <InputText
+            value={peerIdToOpen}
+            label={lang('TtPeerId')}
+            inputMode="numeric"
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setPeerIdToOpen(e.target.value)}
+          />
+          <div className={styles.buttons}>
+            <Button size="smaller" disabled={!peerIdToOpen.trim()} onClick={openPeerById}>
+              {lang('TtOpenByIdButton')}
+            </Button>
+          </div>
+        </div>
+      </Island>
+      <IslandDescription>{lang('TtOpenByIdAbout')}</IslandDescription>
 
       <IslandTitle>{lang('TtFeaturesGhost')}</IslandTitle>
       <Island>
@@ -224,6 +311,12 @@ export default memo(withGlobal<OwnProps>(
       shouldHighlightMentions,
       shouldHighlightAdmins,
       shouldHighlightMentionChats,
+      shouldShowForwardShortcuts,
+      shouldUndoSend,
+      shouldShowChatStats,
+      shouldShowAdminList,
+      shouldAlertNewLogin,
+      shouldWarnImpersonators,
       ghostChatIds,
       ghostUntil,
     } = selectSharedSettings(global);
@@ -243,6 +336,12 @@ export default memo(withGlobal<OwnProps>(
       shouldHighlightMentions,
       shouldHighlightAdmins,
       shouldHighlightMentionChats,
+      shouldShowForwardShortcuts,
+      shouldUndoSend,
+      shouldShowChatStats,
+      shouldShowAdminList,
+      shouldAlertNewLogin,
+      shouldWarnImpersonators,
       ghostChatIds,
       ghostUntil,
     };

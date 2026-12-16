@@ -90,6 +90,7 @@ type OwnProps = {
   canEdit?: boolean;
   canAppendTodoList?: boolean;
   canForward?: boolean;
+  canUseForwardShortcuts?: boolean;
   canRepostToStory?: boolean;
   canFaveSticker?: boolean;
   canUnfaveSticker?: boolean;
@@ -127,6 +128,8 @@ type OwnProps = {
   onPin?: NoneToVoidFunction;
   onUnpin?: NoneToVoidFunction;
   onForward?: NoneToVoidFunction;
+  onForwardWithoutAuthor?: NoneToVoidFunction;
+  onResend?: NoneToVoidFunction;
   onRepostToStory?: NoneToVoidFunction;
   onDelete?: NoneToVoidFunction;
   onFaveSticker?: NoneToVoidFunction;
@@ -198,6 +201,7 @@ const MessageContextMenu = ({
   canUnpin,
   canDelete,
   canForward,
+  canUseForwardShortcuts,
   canRepostToStory,
   canReport,
   canFaveSticker,
@@ -236,6 +240,8 @@ const MessageContextMenu = ({
   onPin,
   onUnpin,
   onForward,
+  onForwardWithoutAuthor,
+  onResend,
   onRepostToStory,
   onDelete,
   onFaveSticker,
@@ -623,6 +629,12 @@ const MessageContextMenu = ({
         )}
         {canForward && (
           <MenuItem icon="forward" testId="message-forward" onClick={onForward}>{lang('Forward')}</MenuItem>
+        )}
+        {canForward && canUseForwardShortcuts && (
+          <>
+            <MenuItem icon="forward" onClick={onForwardWithoutAuthor}>{lang('TtForwardWithoutAuthor')}</MenuItem>
+            <MenuItem icon="reload" onClick={onResend}>{lang('TtResendMessage')}</MenuItem>
+          </>
         )}
         {canRepostToStory && (
           <MenuItem icon="play-story" onClick={onRepostToStory}>{lang('StoryRepostToStory')}</MenuItem>

@@ -142,6 +142,7 @@ import { handlePaidMessageSendError } from '../api/messages';
 const ANIMATION_DELAY = 350;
 const VIDEO_PROCESSING_NOTIFICATION_DELAY = 1000;
 const CHANGED_MESSAGE_PREVIEW_LENGTH = 80;
+const UNDO_SEND_DURATION_MS = 5000;
 let lastVideoProcessingNotificationTime = 0;
 
 type TypingDraftEntry = {
@@ -815,6 +816,10 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
 
       const newMessage = selectChatMessage(global, chatId, message.id)!;
       global = updateChatLastMessage(global, chatId, newMessage);
+
+      if (selectSharedSettings(global).shouldUndoSend && !newMessage.isScheduled) {
+        offerUndoSend(global, newMessage, actions);
+      }
 
       Object.values(global.byTabId).forEach(({ id: tabId }) => {
         const { activeItem, source } = selectTabState(global, tabId).audioPlayer;
@@ -2023,5 +2028,27 @@ function notifyAboutChangedMessage<T extends GlobalState>(
   actions.showNotification({
     message: { key, variables: { name, text: preview } },
     tabId: getCurrentTabId(),
+  });
+}
+
+function offerUndoSend<T extends GlobalState>(global: T, message: ApiMessage, actions: RequiredGlobalActions) {
+  const tabId = getCurrentTabId();
+  const threadId = selectThreadIdFromMessage(global, message);
+
+  actions.showNotification({
+    message: { key: 'TtUndoSendText' },
+    actionText: { key: 'TtUndoSend' },
+    action: {
+      action: 'deleteMessages',
+      payload: {
+        messageIds: [message.id],
+        shouldDeleteForAll: true,
+        messageList: { chatId: message.chatId, threadId, type: 'thread' },
+        tabId,
+      },
+    },
+    duration: UNDO_SEND_DURATION_MS,
+    shouldShowTimer: true,
+    tabId,
   });
 }

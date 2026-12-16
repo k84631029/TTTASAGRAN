@@ -3953,6 +3953,32 @@ export interface LangPair {
   'TtHighlightMentions': undefined;
   'TtHighlightAdmins': undefined;
   'TtHighlightMentionChats': undefined;
+  'TtForwardWithoutAuthor': undefined;
+  'TtResendMessage': undefined;
+  'TtForwardShortcuts': undefined;
+  'TtForwardShortcutsDesc': undefined;
+  'TtUndoSendFeature': undefined;
+  'TtUndoSendFeatureDesc': undefined;
+  'TtUndoSendText': undefined;
+  'TtUndoSend': undefined;
+  'TtChatStatsFeature': undefined;
+  'TtChatStatsFeatureDesc': undefined;
+  'TtChatStats': undefined;
+  'TtChatStatsLoad': undefined;
+  'TtAdminListFeature': undefined;
+  'TtAdminListFeatureDesc': undefined;
+  'TtAdminList': undefined;
+  'TtAdminListLoad': undefined;
+  'TtFeaturesSecurity': undefined;
+  'TtNewLoginFeature': undefined;
+  'TtNewLoginTitle': undefined;
+  'TtNewLoginAction': undefined;
+  'TtImpersonationFeature': undefined;
+  'TtImpersonationFeatureDesc': undefined;
+  'TtOpenById': undefined;
+  'TtOpenByIdButton': undefined;
+  'TtOpenByIdAbout': undefined;
+  'TtOpenByIdNotFound': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6702,6 +6728,19 @@ export interface LangPairWithVariables<V = LangVariable> {
     'label': V;
     'price': V;
   };
+  'TtChatStatsCount': {
+    'count': V;
+  };
+  'TtChatStatsFirst': {
+    'date': V;
+  };
+  'TtNewLoginText': {
+    'device': V;
+    'location': V;
+  };
+  'TtImpersonationWarning': {
+    'name': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -7820,7 +7859,8 @@ export interface LangKeyGroups {
       | 'WalletConnectRequestAppPending'
       | 'WalletConnectRequestAppProcessed'
       | 'WalletConnectRequestAppDeclined'
-      | 'WalletConnectRequestAppExpired';
+      | 'WalletConnectRequestAppExpired'
+      | 'TtImpersonationWarning';
     variables: 'name';
   };
   'limit,premiumLimit': {
@@ -8068,7 +8108,8 @@ export interface LangKeyGroups {
       | 'ConnectedAccountsLimitSubtitle'
       | 'GiveawayStarsPrepaidTitle'
       | 'SimilarChannelsLimitSubtitle'
-      | 'TtGhostChats';
+      | 'TtGhostChats'
+      | 'TtChatStatsCount';
     variables: 'count';
   };
   'duration,time': {
@@ -8105,7 +8146,8 @@ export interface LangKeyGroups {
       | 'StarsSubscriptionExpiredInfo'
       | 'StarsSubscriptionExpires'
       | 'StarsSubscriptionRefulfillInfo'
-      | 'StarsSubscriptionRenews';
+      | 'StarsSubscriptionRenews'
+      | 'TtChatStatsFirst';
     variables: 'date';
   };
   'amount': {
@@ -9283,6 +9325,11 @@ export interface LangKeyGroups {
     keys:
       | 'TtStoreUcPriceLine';
     variables: 'label' | 'price';
+  };
+  'device,location': {
+    keys:
+      | 'TtNewLoginText';
+    variables: 'device' | 'location';
   };
 }
 

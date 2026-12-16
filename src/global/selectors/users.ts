@@ -113,3 +113,23 @@ export function selectBotAppPermissions<T extends GlobalState>(
 ): BotAppPermissions | undefined {
   return global.users.botAppPermissionsById[userId];
 }
+
+export function selectImpersonatedContact<T extends GlobalState>(global: T, userId: string) {
+  const user = selectUser(global, userId);
+  if (!user || user.isContact || user.isSelf) return undefined;
+
+  const name = normalizePersonName(user.firstName, user.lastName);
+  if (!name) return undefined;
+
+  const contactId = global.contactList?.userIds.find((id) => {
+    if (id === userId) return false;
+    const contact = selectUser(global, id);
+    return contact && normalizePersonName(contact.firstName, contact.lastName) === name;
+  });
+
+  return contactId ? selectUser(global, contactId) : undefined;
+}
+
+function normalizePersonName(firstName?: string, lastName?: string) {
+  return [firstName, lastName].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
+}

@@ -92,4 +92,10 @@ export interface SharedSettings {
   shouldHighlightMentions?: boolean;
   shouldHighlightAdmins?: boolean;
   shouldHighlightMentionChats?: boolean;
+  shouldShowForwardShortcuts?: boolean;
+  shouldUndoSend?: boolean;
+  shouldShowChatStats?: boolean;
+  shouldShowAdminList?: boolean;
+  shouldAlertNewLogin?: boolean;
+  shouldWarnImpersonators?: boolean;
 }
