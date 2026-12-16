@@ -19,7 +19,9 @@ import {
   getMessageVideo, getMessageVoice,
 } from '../../../global/helpers';
 import { selectOldWalletBotId } from '../../../global/selectors';
-import { selectStoreProducts, selectStoreUcPrices } from '../../../global/selectors/sharedState';
+import {
+  selectPostTemplates, selectStoreProducts, selectStoreUcPrices,
+} from '../../../global/selectors/sharedState';
 import { IS_TOUCH_ENV } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
 import { getDebugLogs } from '../../../util/debugConsole';
@@ -120,6 +122,7 @@ const AttachMenu = ({
   const oldWalletBotId = useSelector(selectOldWalletBotId);
   const storeProducts = useSelector(selectStoreProducts);
   const storeUcPrices = useSelector(selectStoreUcPrices);
+  const postTemplates = useSelector(selectPostTemplates);
   const [isAttachMenuOpen, openAttachMenu, closeAttachMenu] = useFlag();
   const [handleMouseEnter, handleMouseLeave, markMouseInside] = useMouseInside(isAttachMenuOpen, closeAttachMenu);
   const [isDateModalOpen, openDateModal, closeDateModal] = useFlag();
@@ -351,6 +354,17 @@ const AttachMenu = ({
                 {storeProducts?.map((product) => (
                   <MenuItem key={product.id} icon="tag" onClick={() => handleProductInsert(product)}>
                     {product.title}
+                  </MenuItem>
+                ))}
+              </>
+            )}
+
+            {canInsertDate && !editingMessage && Boolean(postTemplates?.length) && (
+              <>
+                <MenuSeparator />
+                {postTemplates.map((template) => (
+                  <MenuItem key={template.id} icon="document" onClick={() => onTextInsert({ text: template.text })}>
+                    {template.title}
                   </MenuItem>
                 ))}
               </>

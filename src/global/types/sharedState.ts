@@ -18,6 +18,12 @@ export type TtPriceRow = {
   price: string;
 };
 
+export type TtTemplate = {
+  id: string;
+  title: string;
+  text: string;
+};
+
 export interface SharedState {
   cacheVersion: number;
   settings: SharedSettings;
@@ -80,4 +86,10 @@ export interface SharedSettings {
   shouldNotifyEditedMessages?: boolean;
   storeProducts?: TtProduct[];
   storeUcPrices?: TtPriceRow[];
+  postTemplates?: TtTemplate[];
+  shouldConfirmMessageSend?: boolean;
+  shouldConfirmStickerSend?: boolean;
+  shouldHighlightMentions?: boolean;
+  shouldHighlightAdmins?: boolean;
+  shouldHighlightMentionChats?: boolean;
 }

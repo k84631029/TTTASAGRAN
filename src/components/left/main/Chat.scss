@@ -65,6 +65,10 @@
     border-bottom: 0.5rem solid transparent; // `margin` does not help, and `padding` affects forum indicator height
   }
 
+  &.has-highlighted-mention:not(.selected) {
+    --background-color: var(--color-primary-tint);
+  }
+
   &.selected-forum {
     &::before {
       transform: translateX(0) scaleY(1) !important;

@@ -121,6 +121,7 @@ const DEFAULT_MAP_CONFIG = {
 
 const BOT_VERIFICATION_ICON_SIZE = 16;
 const NOTE_MAX_LINES = 3;
+const USER_ID_LINK_PREFIX = 'tg://user?id=';
 
 const ChatExtra = ({
   chatOrUserId,
@@ -542,6 +543,19 @@ const ChatExtra = ({
           >
             <span className="title" dir="ltr">{peerId}</span>
             <span className="subtitle">{lang('TtPeerId')}</span>
+          </ListItem>
+        )}
+        {shouldShowPeerIds && userId && (
+          <ListItem
+            icon="link"
+            iconBg="gray"
+            multiline
+            narrow
+            ripple
+            onClick={() => copy(`${USER_ID_LINK_PREFIX}${userId}`, 'LinkCopied')}
+          >
+            <span className="title" dir="ltr">{`${USER_ID_LINK_PREFIX}${userId}`}</span>
+            <span className="subtitle">{lang('TtPeerIdLink')}</span>
           </ListItem>
         )}
         {birthday && (

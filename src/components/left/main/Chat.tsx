@@ -42,6 +42,7 @@ import {
   selectUser,
   selectUserStatus,
 } from '../../../global/selectors';
+import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { selectDraft, selectThreadLocalStateParam, selectThreadReadState } from '../../../global/selectors/threads';
 import { IS_OPEN_IN_NEW_TAB_SUPPORTED } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
@@ -124,6 +125,7 @@ type StateProps = {
   orderedFolderIds?: number[];
   chatFoldersById?: Record<number, ApiChatFolder>;
   areTagsEnabled?: boolean;
+  shouldHighlightMentionChats?: boolean;
 };
 
 const AUTO_DELETE_STORY_GAP_PERCENT = 15;
@@ -163,6 +165,7 @@ const Chat = ({
   orderedFolderIds,
   chatFoldersById,
   areTagsEnabled,
+  shouldHighlightMentionChats,
   withTags,
   noCommunityChevron,
   isInCommunityPanel,
@@ -460,6 +463,7 @@ const Chat = ({
     isPreview && 'standalone',
     isCommunity && 'community',
     areTagsEnabled && withTags && 'chat-item-with-tags',
+    shouldHighlightMentionChats && Boolean(readState?.unreadMentionsCount) && 'has-highlighted-mention',
     className,
   );
 
@@ -665,6 +669,7 @@ export default memo(withGlobal<OwnProps>(
       currentUserId: global.currentUserId!,
       topicsInfo,
       readState: selectThreadReadState(global, chatId, MAIN_THREAD_ID),
+      shouldHighlightMentionChats: selectSharedSettings(global).shouldHighlightMentionChats,
       isSynced: global.isSynced,
       isAccountFrozen,
       monoforumChannel,

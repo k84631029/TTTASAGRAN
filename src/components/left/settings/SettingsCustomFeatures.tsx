@@ -24,7 +24,8 @@ type OwnProps = {
 
 type FeatureKey = 'shouldShowMessageSeconds' | 'shouldConfirmRecordingSend' | 'shouldShowPeerIds'
   | 'shouldHideStories' | 'shouldHideGiftButton' | 'shouldKeepDeletedMessages' | 'shouldKeepEditHistory'
-  | 'shouldNotifyDeletedMessages' | 'shouldNotifyEditedMessages';
+  | 'shouldNotifyDeletedMessages' | 'shouldNotifyEditedMessages' | 'shouldConfirmMessageSend'
+  | 'shouldConfirmStickerSend' | 'shouldHighlightMentions' | 'shouldHighlightAdmins' | 'shouldHighlightMentionChats';
 
 type StateProps = Pick<SharedSettings, FeatureKey | 'ghostChatIds' | 'ghostUntil'>;
 
@@ -45,6 +46,18 @@ const MESSAGE_FEATURES: FeatureRow[] = [
   {
     key: 'shouldConfirmRecordingSend', icon: 'microphone', color: 'red', titleKey: 'TtConfirmRecordingSend',
   },
+  {
+    key: 'shouldConfirmMessageSend', icon: 'send', color: 'blue', titleKey: 'TtConfirmMessageSend',
+  },
+  {
+    key: 'shouldConfirmStickerSend', icon: 'smile', color: 'pink', titleKey: 'TtConfirmStickerSend',
+  },
+  {
+    key: 'shouldHighlightMentions', icon: 'mention', color: 'blue', titleKey: 'TtHighlightMentions',
+  },
+  {
+    key: 'shouldHighlightAdmins', icon: 'admin', color: 'orange', titleKey: 'TtHighlightAdmins',
+  },
 ];
 
 const INTERFACE_FEATURES: FeatureRow[] = [
@@ -60,6 +73,9 @@ const INTERFACE_FEATURES: FeatureRow[] = [
   },
   {
     key: 'shouldHideGiftButton', icon: 'gift-filled', color: 'pink', titleKey: 'TtHideGiftButton',
+  },
+  {
+    key: 'shouldHighlightMentionChats', icon: 'mention', color: 'purple', titleKey: 'TtHighlightMentionChats',
   },
 ];
 
@@ -203,6 +219,11 @@ export default memo(withGlobal<OwnProps>(
       shouldKeepEditHistory,
       shouldNotifyDeletedMessages,
       shouldNotifyEditedMessages,
+      shouldConfirmMessageSend,
+      shouldConfirmStickerSend,
+      shouldHighlightMentions,
+      shouldHighlightAdmins,
+      shouldHighlightMentionChats,
       ghostChatIds,
       ghostUntil,
     } = selectSharedSettings(global);
@@ -217,6 +238,11 @@ export default memo(withGlobal<OwnProps>(
       shouldKeepEditHistory,
       shouldNotifyDeletedMessages,
       shouldNotifyEditedMessages,
+      shouldConfirmMessageSend,
+      shouldConfirmStickerSend,
+      shouldHighlightMentions,
+      shouldHighlightAdmins,
+      shouldHighlightMentionChats,
       ghostChatIds,
       ghostUntil,
     };

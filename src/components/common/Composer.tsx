@@ -300,6 +300,8 @@ type StateProps = {
   isReactionPickerOpen?: boolean;
   shouldDisplayGiftsButton?: boolean;
   shouldConfirmRecordingSend?: boolean;
+  shouldConfirmMessageSend?: boolean;
+  shouldConfirmStickerSend?: boolean;
   isForwarding?: boolean;
   isReplying?: boolean;
   hasSuggestedPost?: boolean;
@@ -408,6 +410,13 @@ type ScheduledMessageArgs = TabState['contentToBeScheduled'] | {
 };
 
 const VOICE_RECORDING_FILENAME = 'wonderful-voice-message.ogg';
+const SEND_CONFIRM_KEYS = {
+  message: { title: 'TtConfirmMessageTitle', text: 'TtConfirmMessageText' },
+  sticker: { title: 'TtConfirmStickerTitle', text: 'TtConfirmStickerText' },
+  recording: { title: 'TtConfirmRecordingTitle', text: 'TtConfirmRecordingText' },
+} as const;
+
+type SendConfirmKind = keyof typeof SEND_CONFIRM_KEYS;
 // Must match the transition in `VoiceTranscription.module.scss`
 const VOICE_TRANSCRIPTION_CLOSE_DURATION = 300;
 const CAN_SWITCH_RECORD_MODE = IS_VOICE_RECORDING_SUPPORTED && IS_VIDEO_RECORDING_SUPPORTED;
@@ -466,6 +475,8 @@ const Composer = ({
   isReactionPickerOpen,
   shouldDisplayGiftsButton,
   shouldConfirmRecordingSend,
+  shouldConfirmMessageSend,
+  shouldConfirmStickerSend,
   isForwarding,
   isReplying,
   hasSuggestedPost,
@@ -648,11 +659,8 @@ const Composer = ({
     openRemoveUnsupportedDialog,
     closeRemoveUnsupportedDialog,
   ] = useFlag();
-  const [
-    isRecordingSendDialogOpen,
-    openRecordingSendDialog,
-    closeRecordingSendDialog,
-  ] = useFlag();
+  const [sendConfirmKind, setSendConfirmKind] = useState<SendConfirmKind | undefined>();
+  const pendingConfirmedSendRef = useRef<NoneToVoidFunction>();
 
   const canMediaBeReplaced = isEditingMedia && canEditMedia(editingMessage!);
 
@@ -1902,7 +1910,7 @@ const Composer = ({
         return;
       }
 
-      if (!text && !isForwarding) {
+      if (!text.trim() && !isForwarding) {
         return;
       }
 
@@ -2452,9 +2460,14 @@ const Composer = ({
       });
       clearDraft({ chatId, threadId, isLocalOnly: true });
     } else {
-      handleSingleMessageWithPaymentConfirmation(
+      const send = () => handleSingleMessageWithPaymentConfirmation(
         sendMessageAndResetComposer, { messageList: currentMessageList, gif, isSilent }, true,
       );
+      if (shouldConfirmStickerSend) {
+        requestSendConfirmation('sticker', send);
+      } else {
+        send();
+      }
     }
   });
 
@@ -2494,7 +2507,7 @@ const Composer = ({
         });
       });
     } else {
-      handleSingleMessageWithPaymentConfirmation(
+      const send = () => handleSingleMessageWithPaymentConfirmation(
         sendMessageAndResetComposer,
         {
           messageList: currentMessageList,
@@ -2504,6 +2517,11 @@ const Composer = ({
         },
         shouldPreserveInput,
       );
+      if (shouldConfirmStickerSend) {
+        requestSendConfirmation('sticker', send);
+      } else {
+        send();
+      }
     }
   });
 
@@ -2985,8 +3003,28 @@ const Composer = ({
     && (!canAttachMedia || !canSendVoiceByPrivacy
       || (isRecordingVideoMode ? !canSendRoundVideos : !canSendVoices));
 
-  const handleConfirmRecordingSend = useLastCallback(() => {
-    closeRecordingSendDialog();
+  const requestSendConfirmation = useLastCallback((kind: SendConfirmKind, send: NoneToVoidFunction) => {
+    pendingConfirmedSendRef.current = send;
+    setSendConfirmKind(kind);
+  });
+
+  const closeSendConfirmation = useLastCallback(() => {
+    pendingConfirmedSendRef.current = undefined;
+    setSendConfirmKind(undefined);
+  });
+
+  const handleConfirmedSend = useLastCallback(() => {
+    const send = pendingConfirmedSendRef.current;
+    closeSendConfirmation();
+    send?.();
+  });
+
+  const handleSendRequest = useLastCallback(() => {
+    if (activeRecording ? shouldConfirmRecordingSend : shouldConfirmMessageSend) {
+      requestSendConfirmation(activeRecording ? 'recording' : 'message', () => handleSendWithConfirmation());
+      return;
+    }
+
     handleSendWithConfirmation();
   });
 
@@ -3004,11 +3042,7 @@ const Composer = ({
         onForward?.();
         break;
       case MainButtonState.Send:
-        if (shouldConfirmRecordingSend && activeRecording) {
-          openRecordingSendDialog();
-          break;
-        }
-        handleSendWithConfirmation();
+        handleSendRequest();
         break;
       case MainButtonState.Record: {
         if (areRecordingsNotAllowed) {
@@ -3306,9 +3340,9 @@ const Composer = ({
       case MainButtonState.Schedule:
         return handleSendScheduled;
       default:
-        return handleSendWithConfirmation;
+        return handleSendRequest;
     }
-  }, [mainButtonState, hasRichOnlyContent, handleEditComplete, handleSendWithConfirmation]);
+  }, [mainButtonState, hasRichOnlyContent, handleEditComplete, handleSendWithConfirmation, handleSendRequest]);
 
   const withBotCommands = isChatWithBot && botMenuButton?.type === 'commands' && !editingMessage
     && botCommands !== false && !activeRecording;
@@ -3987,12 +4021,12 @@ const Composer = ({
         confirmHandler={singleMessagePaymentDialogHandler}
       />
       <ConfirmDialog
-        isOpen={isRecordingSendDialogOpen}
-        title={lang('TtConfirmRecordingTitle')}
-        text={lang('TtConfirmRecordingText')}
+        isOpen={Boolean(sendConfirmKind)}
+        title={lang(SEND_CONFIRM_KEYS[sendConfirmKind || 'message'].title)}
+        text={lang(SEND_CONFIRM_KEYS[sendConfirmKind || 'message'].text)}
         confirmLabel={lang('Send')}
-        confirmHandler={handleConfirmRecordingSend}
-        onClose={closeRecordingSendDialog}
+        confirmHandler={handleConfirmedSend}
+        onClose={closeSendConfirmation}
       />
       <ConfirmDialog
         isOpen={isRemoveUnsupportedDialogOpen}
@@ -4059,6 +4093,7 @@ export default memo(withGlobal<OwnProps>(
     } = global.settings.byKey;
     const {
       shouldCollectDebugLogs, isLiveVoiceTextDisabled, shouldHideGiftButton, shouldConfirmRecordingSend,
+      shouldConfirmMessageSend, shouldConfirmStickerSend,
     } = selectSharedSettings(global);
     const language = selectLanguageCode(global);
     const {
@@ -4241,6 +4276,8 @@ export default memo(withGlobal<OwnProps>(
       isStarsBalanceModalOpen,
       shouldDisplayGiftsButton: !shouldHideGiftButton && userFullInfo?.shouldDisplayGiftsButton,
       shouldConfirmRecordingSend,
+      shouldConfirmMessageSend,
+      shouldConfirmStickerSend,
       disallowedGifts: userFullInfo?.disallowedGifts,
       isAccountFrozen,
       isAppConfigLoaded,

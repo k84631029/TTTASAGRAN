@@ -299,6 +299,14 @@
     --background-color: color-mix(in srgb, var(--color-error) 22%, var(--message-background));
   }
 
+  &.is-mention-highlighted {
+    --background-color: color-mix(in srgb, var(--color-primary) 20%, var(--message-background));
+  }
+
+  &.is-admin-highlighted {
+    --background-color: color-mix(in srgb, var(--color-warning) 18%, var(--message-background));
+  }
+
   &.is-story-mention {
     --background-color: var(--message-service-background);
 

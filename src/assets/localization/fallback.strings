@@ -5286,3 +5286,17 @@
 "TtStoreProductMessage" = "🛍️ {title}\n💰 السعر: {price}";
 "TtStoreUcPricesHeader" = "💎 أسعار شدات ببجي:";
 "TtStoreUcPriceLine" = "• {label} ← {price}";
+"TtPeerIdLink" = "رابط الحساب بالـ ID";
+"TtPostTemplates" = "قوالب المنشورات";
+"TtPostTemplateTitle" = "اسم القالب";
+"TtPostTemplateText" = "نص المنشور";
+"TtPostTemplatesAbout" = "تلقاها في قائمة المرفقات 📎 في القناة أو أي محادثة. اضغط على القالب عشان تعدّله.";
+"TtConfirmMessageTitle" = "إرسال الرسالة";
+"TtConfirmMessageText" = "متأكد إنك تبي ترسل الرسالة؟";
+"TtConfirmStickerTitle" = "إرسال الملصق";
+"TtConfirmStickerText" = "متأكد إنك تبي ترسل هذا الملصق أو الـ GIF؟";
+"TtConfirmMessageSend" = "تأكيد قبل إرسال أي رسالة";
+"TtConfirmStickerSend" = "تأكيد قبل إرسال الملصقات والـ GIF";
+"TtHighlightMentions" = "تمييز الرسائل اللي فيها منشن لك";
+"TtHighlightAdmins" = "تمييز رسائل المشرفين في القروبات";
+"TtHighlightMentionChats" = "تمييز المحادثات اللي فيها منشن لك";

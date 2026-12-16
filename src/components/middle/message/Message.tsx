@@ -319,6 +319,8 @@ type StateProps = {
   isPinned?: boolean;
   isMessagePrimaryEditedDateEnabled: boolean;
   shouldShowMessageSeconds?: boolean;
+  shouldHighlightMentions?: boolean;
+  shouldHighlightAdmins?: boolean;
   canAutoLoadMedia?: boolean;
   canAutoPlayMedia?: boolean;
   hasLinkedChat?: boolean;
@@ -466,6 +468,8 @@ const Message = ({
   isPinned,
   isMessagePrimaryEditedDateEnabled,
   shouldShowMessageSeconds,
+  shouldHighlightMentions,
+  shouldHighlightAdmins,
   isDownloading,
   canAutoLoadMedia,
   canAutoPlayMedia,
@@ -864,6 +868,8 @@ const Message = ({
     isForwarding && 'is-forwarding',
     isPlayingDeleteAnimation && 'is-deleting',
     Boolean(message.deletedAt) && 'is-locally-deleted',
+    shouldHighlightMentions && message.isMentioned && !isOwn && 'is-mention-highlighted',
+    shouldHighlightAdmins && isSenderAdmin && !isOwn && 'is-admin-highlighted',
     isInDocumentGroup && 'is-in-document-group',
     isAlbum && 'is-album',
     message.hasUnreadMention && 'has-unread-mention',
@@ -2463,6 +2469,8 @@ export default memo(withGlobal<OwnProps>(
       isPinned,
       isMessagePrimaryEditedDateEnabled: Boolean(global.appConfig.isMessagePrimaryEditedDateEnabled),
       shouldShowMessageSeconds: selectSharedSettings(global).shouldShowMessageSeconds,
+      shouldHighlightMentions: selectSharedSettings(global).shouldHighlightMentions,
+      shouldHighlightAdmins: selectSharedSettings(global).shouldHighlightAdmins,
       canAutoLoadMedia: selectCanAutoLoadMedia(global, message),
       canAutoPlayMedia: selectCanAutoPlayMedia(global, message),
       autoLoadFileMaxSizeMb: global.settings.byKey.autoLoadFileMaxSizeMb,

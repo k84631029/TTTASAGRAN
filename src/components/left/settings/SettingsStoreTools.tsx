@@ -2,7 +2,7 @@ import type { ChangeEvent } from 'react';
 import { memo, useState } from '../../../lib/teact/teact';
 import { getActions, withGlobal } from '../../../global';
 
-import type { TtPriceRow, TtProduct } from '../../../global/types';
+import type { TtPriceRow, TtProduct, TtTemplate } from '../../../global/types';
 
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import generateUniqueId from '../../../util/generateUniqueId';
@@ -14,15 +14,17 @@ import Island, { IslandDescription, IslandTitle } from '../../gili/layout/Island
 import Row, { RowDividerInset } from '../../gili/layout/Row';
 import Button from '../../ui/Button';
 import InputText from '../../ui/InputText';
+import TextArea from '../../ui/TextArea';
 
 import styles from './SettingsStoreTools.module.scss';
 
 type StateProps = {
   products?: TtProduct[];
   ucPrices?: TtPriceRow[];
+  postTemplates?: TtTemplate[];
 };
 
-const SettingsStoreTools = ({ products, ucPrices }: StateProps) => {
+const SettingsStoreTools = ({ products, ucPrices, postTemplates }: StateProps) => {
   const { setSharedSettingOption } = getActions();
 
   const lang = useLang();
@@ -33,6 +35,42 @@ const SettingsStoreTools = ({ products, ucPrices }: StateProps) => {
   const [productDescription, setProductDescription] = useState('');
   const [priceLabel, setPriceLabel] = useState('');
   const [priceValue, setPriceValue] = useState('');
+  const [editingTemplateId, setEditingTemplateId] = useState<string | undefined>();
+  const [templateTitle, setTemplateTitle] = useState('');
+  const [templateText, setTemplateText] = useState('');
+
+  const resetTemplateForm = useLastCallback(() => {
+    setEditingTemplateId(undefined);
+    setTemplateTitle('');
+    setTemplateText('');
+  });
+
+  const handleTemplateSave = useLastCallback(() => {
+    const title = templateTitle.trim();
+    const text = templateText.trim();
+    if (!title || !text) return;
+
+    const template: TtTemplate = { id: editingTemplateId || generateUniqueId(), title, text };
+    const currentTemplates = postTemplates || [];
+    setSharedSettingOption({
+      postTemplates: editingTemplateId
+        ? currentTemplates.map((item) => (item.id === editingTemplateId ? template : item))
+        : [...currentTemplates, template],
+    });
+    resetTemplateForm();
+  });
+
+  const handleTemplateEdit = useLastCallback((template: TtTemplate) => {
+    setEditingTemplateId(template.id);
+    setTemplateTitle(template.title);
+    setTemplateText(template.text);
+  });
+
+  const handleTemplateDelete = useLastCallback((e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    setSharedSettingOption({ postTemplates: postTemplates?.filter((item) => item.id !== id) });
+    if (editingTemplateId === id) resetTemplateForm();
+  });
 
   const resetProductForm = useLastCallback(() => {
     setEditingProductId(undefined);
@@ -186,17 +224,69 @@ const SettingsStoreTools = ({ products, ucPrices }: StateProps) => {
         </div>
       </Island>
       <IslandDescription>{lang('TtStoreAbout')}</IslandDescription>
+
+      <IslandTitle>{lang('TtPostTemplates')}</IslandTitle>
+      <Island>
+        {postTemplates?.map((template) => (
+          <Row
+            key={template.id}
+            title={template.title}
+            subtitle={template.text}
+            after={(
+              <Button
+                round
+                size="tiny"
+                color="translucent"
+                iconName="delete"
+                ariaLabel={lang('Delete')}
+                onClick={(e) => handleTemplateDelete(e, template.id)}
+              />
+            )}
+            dividerInset={RowDividerInset.WideRegular}
+            onClick={() => handleTemplateEdit(template)}
+          />
+        ))}
+        <div className={styles.form}>
+          <InputText
+            value={templateTitle}
+            label={lang('TtPostTemplateTitle')}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setTemplateTitle(e.target.value)}
+          />
+          <TextArea
+            value={templateText}
+            label={lang('TtPostTemplateText')}
+            noReplaceNewlines
+            onChange={(e) => setTemplateText(e.target.value)}
+          />
+          <div className={styles.buttons}>
+            <Button
+              size="smaller"
+              disabled={!templateTitle.trim() || !templateText.trim()}
+              onClick={handleTemplateSave}
+            >
+              {lang(editingTemplateId ? 'TtStoreSave' : 'TtStoreAdd')}
+            </Button>
+            {editingTemplateId && (
+              <Button size="smaller" color="translucent" onClick={resetTemplateForm}>
+                {lang('Cancel')}
+              </Button>
+            )}
+          </div>
+        </div>
+      </Island>
+      <IslandDescription>{lang('TtPostTemplatesAbout')}</IslandDescription>
     </>
   );
 };
 
 export default memo(withGlobal(
   (global): Complete<StateProps> => {
-    const { storeProducts, storeUcPrices } = selectSharedSettings(global);
+    const { storeProducts, storeUcPrices, postTemplates } = selectSharedSettings(global);
 
     return {
       products: storeProducts,
       ucPrices: storeUcPrices,
+      postTemplates,
     };
   },
 )(SettingsStoreTools));

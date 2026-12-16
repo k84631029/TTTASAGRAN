@@ -3939,6 +3939,20 @@ export interface LangPair {
   'TtStoreUcAmount': undefined;
   'TtStoreAbout': undefined;
   'TtStoreUcPricesHeader': undefined;
+  'TtPeerIdLink': undefined;
+  'TtPostTemplates': undefined;
+  'TtPostTemplateTitle': undefined;
+  'TtPostTemplateText': undefined;
+  'TtPostTemplatesAbout': undefined;
+  'TtConfirmMessageTitle': undefined;
+  'TtConfirmMessageText': undefined;
+  'TtConfirmStickerTitle': undefined;
+  'TtConfirmStickerText': undefined;
+  'TtConfirmMessageSend': undefined;
+  'TtConfirmStickerSend': undefined;
+  'TtHighlightMentions': undefined;
+  'TtHighlightAdmins': undefined;
+  'TtHighlightMentionChats': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {

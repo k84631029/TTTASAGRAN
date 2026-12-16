@@ -34,3 +34,7 @@ export function selectStoreProducts<T extends GlobalState>(global: T) {
 export function selectStoreUcPrices<T extends GlobalState>(global: T) {
   return selectSharedSettings(global).storeUcPrices;
 }
+
+export function selectPostTemplates<T extends GlobalState>(global: T) {
+  return selectSharedSettings(global).postTemplates;
+}
