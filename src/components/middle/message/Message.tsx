@@ -212,6 +212,7 @@ import Invoice from './Invoice';
 import InvoiceMediaPreview from './InvoiceMediaPreview';
 import Location from './Location';
 import MessageAppendix from './MessageAppendix';
+import MessageEditHistory from './MessageEditHistory';
 import MessageEffect from './MessageEffect';
 import MessageMeta from './MessageMeta';
 import MessagePhoneCall from './MessagePhoneCall';
@@ -862,6 +863,7 @@ const Message = ({
     isFocused && !noFocusHighlight && 'focused',
     isForwarding && 'is-forwarding',
     isPlayingDeleteAnimation && 'is-deleting',
+    Boolean(message.deletedAt) && 'is-locally-deleted',
     isInDocumentGroup && 'is-in-document-group',
     isAlbum && 'is-album',
     message.hasUnreadMention && 'has-unread-mention',
@@ -1211,24 +1213,29 @@ const Message = ({
     }
 
     return (
-      <MessageText
-        messageOrStory={textMessage}
-        forcedText={forcedText}
-        isForAnimation={isForAnimation}
-        emojiSize={emojiSize}
-        isProtected={isProtected}
-        observeIntersectionForLoading={observeIntersectionForLoading}
-        observeIntersectionForPlaying={observeIntersectionForPlaying}
-        withTranslucentThumbs={isCustomShape}
-        isInSelectMode={isInSelectMode}
-        canBeEmpty={hasFactCheck || isTypingDraft}
-        maxTimestamp={maxTimestamp}
-        threadId={threadId}
-        shouldAnimateTyping={isTypingDraft}
-        noInitialTypingAnimation={message.shouldSkipTypingAnimation}
-        canAnimateTextStreaming={canAnimateTextStreaming}
-        onTypingAnimationEnd={handleTypingAnimationEnd}
-      />
+      <>
+        {Boolean(textMessage.previousTextVersions?.length) && !isForAnimation && (
+          <MessageEditHistory versions={textMessage.previousTextVersions} />
+        )}
+        <MessageText
+          messageOrStory={textMessage}
+          forcedText={forcedText}
+          isForAnimation={isForAnimation}
+          emojiSize={emojiSize}
+          isProtected={isProtected}
+          observeIntersectionForLoading={observeIntersectionForLoading}
+          observeIntersectionForPlaying={observeIntersectionForPlaying}
+          withTranslucentThumbs={isCustomShape}
+          isInSelectMode={isInSelectMode}
+          canBeEmpty={hasFactCheck || isTypingDraft}
+          maxTimestamp={maxTimestamp}
+          threadId={threadId}
+          shouldAnimateTyping={isTypingDraft}
+          noInitialTypingAnimation={message.shouldSkipTypingAnimation}
+          canAnimateTextStreaming={canAnimateTextStreaming}
+          onTypingAnimationEnd={handleTypingAnimationEnd}
+        />
+      </>
     );
   }
 

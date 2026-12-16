@@ -42,6 +42,8 @@ import {
   runForAllTabs,
   WINDOWED_MEDIA_SEARCH_TYPES,
 } from '../../helpers';
+import { getIsOwnDeletion } from '../../helpers/ownDeletions';
+import { isApiPeerUser } from '../../helpers/peers';
 import { getMessageReplyInfo, getStoryReplyInfo } from '../../helpers/replies';
 import {
   addActionHandler,
@@ -111,6 +113,7 @@ import {
   selectIsServiceChatReady,
   selectIsViewportNewest,
   selectListedIds,
+  selectPeer,
   selectPerformanceSettingsValue,
   selectPinnedIds,
   selectScheduledIds,
@@ -124,6 +127,7 @@ import {
 import {
   selectIsPlaylistFullyLoaded, selectPlaybackSource, selectPlaylistKeys,
 } from '../../selectors/audioPlayer';
+import { selectSharedSettings } from '../../selectors/sharedState';
 import {
   selectSavedDialogIdFromMessage,
   selectThread,
@@ -137,6 +141,7 @@ import { handlePaidMessageSendError } from '../api/messages';
 
 const ANIMATION_DELAY = 350;
 const VIDEO_PROCESSING_NOTIFICATION_DELAY = 1000;
+const CHANGED_MESSAGE_PREVIEW_LENGTH = 80;
 let lastVideoProcessingNotificationTime = 0;
 
 type TypingDraftEntry = {
@@ -675,6 +680,10 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
         global = clearMessageSummary(global, chatId, id);
       }
 
+      if (hasContentChanged) {
+        global = trackMessageEdit(global, currentMessage, message, actions);
+      }
+
       global = updateWithLocalMedia(global, chatId, id, false, message);
 
       setGlobal(global);
@@ -1003,7 +1012,8 @@ addActionHandler('apiUpdate', (global, actions, update): ActionReturnType => {
     case 'deleteMessages': {
       const { ids, chatId } = update;
 
-      deleteMessages(global, chatId, ids, actions);
+      const { global: newGlobal, idsToDelete } = keepDeletedMessages(global, chatId, ids, actions);
+      deleteMessages(newGlobal, chatId, idsToDelete, actions);
       break;
     }
 
@@ -1935,4 +1945,83 @@ function deleteScheduledMessages<T extends GlobalState>(
     global = deleteChatScheduledMessages(global, chatId, ids);
     setGlobal(global);
   }, ANIMATION_DELAY);
+}
+
+function keepDeletedMessages<T extends GlobalState>(
+  global: T, chatId: string | undefined, ids: number[], actions: RequiredGlobalActions,
+) {
+  const { shouldKeepDeletedMessages, shouldNotifyDeletedMessages } = selectSharedSettings(global);
+  if (!shouldKeepDeletedMessages && !shouldNotifyDeletedMessages) {
+    return { global, idsToDelete: ids };
+  }
+
+  const idsToDelete: number[] = [];
+  ids.forEach((id) => {
+    const messageChatId = chatId || selectCommonBoxChatId(global, id);
+    const message = messageChatId ? selectChatMessage(global, messageChatId, id) : undefined;
+    if (!messageChatId || !message || message.isOutgoing || isActionMessage(message)
+      || getIsOwnDeletion(messageChatId, id)) {
+      idsToDelete.push(id);
+      return;
+    }
+
+    if (shouldNotifyDeletedMessages && !isChannelId(messageChatId)) {
+      notifyAboutChangedMessage(global, message, 'TtNotifyDeleted', message.content.text?.text, actions);
+    }
+
+    if (shouldKeepDeletedMessages) {
+      global = updateChatMessage(global, messageChatId, id, { deletedAt: getServerTime() });
+    } else {
+      idsToDelete.push(id);
+    }
+  });
+
+  return { global, idsToDelete };
+}
+
+function trackMessageEdit<T extends GlobalState>(
+  global: T, currentMessage: ApiMessage, update: Partial<ApiMessage>, actions: RequiredGlobalActions,
+) {
+  const { shouldKeepEditHistory, shouldNotifyEditedMessages } = selectSharedSettings(global);
+  const previousText = currentMessage.content.text;
+  if ((!shouldKeepEditHistory && !shouldNotifyEditedMessages) || !previousText?.text || currentMessage.isOutgoing) {
+    return global;
+  }
+
+  const sender = currentMessage.senderId ? selectUser(global, currentMessage.senderId) : undefined;
+  if (sender && isUserBot(sender)) return global;
+
+  const { chatId, id } = currentMessage;
+  if (shouldNotifyEditedMessages && !isChannelId(chatId)) {
+    notifyAboutChangedMessage(global, currentMessage, 'TtNotifyEdited', update.content?.text?.text, actions);
+  }
+
+  if (!shouldKeepEditHistory) return global;
+
+  return updateChatMessage(global, chatId, id, {
+    previousTextVersions: [
+      ...(currentMessage.previousTextVersions || []),
+      { text: previousText, date: currentMessage.editDate || currentMessage.date },
+    ],
+  });
+}
+
+function notifyAboutChangedMessage<T extends GlobalState>(
+  global: T,
+  message: ApiMessage,
+  key: 'TtNotifyDeleted' | 'TtNotifyEdited',
+  text: string | undefined,
+  actions: RequiredGlobalActions,
+) {
+  const peer = selectPeer(global, message.senderId || message.chatId);
+  const name = !peer ? '' : isApiPeerUser(peer)
+    ? [peer.firstName, peer.lastName].filter(Boolean).join(' ')
+    : peer.title;
+  const preview = !text ? { key: 'TtNotifyMedia' } as const
+    : text.length > CHANGED_MESSAGE_PREVIEW_LENGTH ? `${text.slice(0, CHANGED_MESSAGE_PREVIEW_LENGTH)}…` : text;
+
+  actions.showNotification({
+    message: { key, variables: { name, text: preview } },
+    tabId: getCurrentTabId(),
+  });
 }

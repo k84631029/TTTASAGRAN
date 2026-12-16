@@ -214,6 +214,9 @@ const MessageMeta = ({
         </span>
       )}
       <span className="message-time" title={dateTitle} onMouseEnter={markActivated}>
+        {Boolean(message.deletedAt) && (
+          <span className="message-locally-deleted">{`${lang('TtMessageDeleted')} `}</span>
+        )}
         {Boolean(message.anchorMsgId) && `${lang('EphemeralUpdated')} `}
         {message.forwardInfo?.isImported && (
           <>

@@ -5,6 +5,19 @@ import type {
 import type { KeyboardShortcutId } from '../../util/keyboardShortcuts/registry';
 import type { SpeechEngine } from '../../util/speech/types';
 
+export type TtProduct = {
+  id: string;
+  title: string;
+  price: string;
+  description?: string;
+};
+
+export type TtPriceRow = {
+  id: string;
+  label: string;
+  price: string;
+};
+
 export interface SharedState {
   cacheVersion: number;
   settings: SharedSettings;
@@ -59,4 +72,12 @@ export interface SharedSettings {
   shouldHideStories?: boolean;
   shouldHideGiftButton?: boolean;
   shouldConfirmRecordingSend?: boolean;
+  ghostChatIds?: string[];
+  ghostUntil?: number;
+  shouldKeepDeletedMessages?: boolean;
+  shouldKeepEditHistory?: boolean;
+  shouldNotifyDeletedMessages?: boolean;
+  shouldNotifyEditedMessages?: boolean;
+  storeProducts?: TtProduct[];
+  storeUcPrices?: TtPriceRow[];
 }

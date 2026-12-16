@@ -295,6 +295,10 @@
     }
   }
 
+  &.is-locally-deleted {
+    --background-color: color-mix(in srgb, var(--color-error) 22%, var(--message-background));
+  }
+
   &.is-story-mention {
     --background-color: var(--message-service-background);
 

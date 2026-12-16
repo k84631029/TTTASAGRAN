@@ -2767,7 +2767,7 @@ const Composer = ({
     updateRichMessage(undefined);
   }, [attachments, isComposerBlocked, updateRichMessage]);
 
-  const handleFormattedDateInsert = useLastCallback((text: ApiFormattedText) => {
+  const handleFormattedTextInsert = useLastCallback((text: ApiFormattedText) => {
     insertFormattedTextAndUpdateCursor(text);
   });
 
@@ -3577,7 +3577,8 @@ const Composer = ({
               canSendAudios={canSendAudios}
               canInsertDate={!isComposerBlocked}
               onFileSelect={isRichInputExpansionActive ? handleRichMediaSelect : handleFileSelect}
-              onDateInsert={handleFormattedDateInsert}
+              onDateInsert={handleFormattedTextInsert}
+              onTextInsert={handleFormattedTextInsert}
               onTodoListCreate={handleTodoListCreate}
               isScheduled={isInScheduledList}
               attachBots={isInMessageList ? attachBots : undefined}

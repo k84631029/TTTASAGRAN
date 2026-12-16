@@ -21,3 +21,16 @@ export function selectAnimationLevel<T extends GlobalState>(
 ) {
   return selectSharedSettings(global).animationLevel;
 }
+
+export function selectIsGhostChat<T extends GlobalState>(global: T, chatId: string) {
+  const { ghostChatIds, ghostUntil } = selectSharedSettings(global);
+  return Boolean(ghostChatIds?.includes(chatId) || (ghostUntil && ghostUntil > Date.now()));
+}
+
+export function selectStoreProducts<T extends GlobalState>(global: T) {
+  return selectSharedSettings(global).storeProducts;
+}
+
+export function selectStoreUcPrices<T extends GlobalState>(global: T) {
+  return selectSharedSettings(global).storeUcPrices;
+}

@@ -3909,6 +3909,36 @@ export interface LangPair {
   'TtConfirmRecordingText': undefined;
   'TtPeerId': undefined;
   'TtPeerIdCopied': undefined;
+  'TtFeaturesGhost': undefined;
+  'TtGhostTimed': undefined;
+  'TtGhostTimedDesc': undefined;
+  'TtGhostChatsDesc': undefined;
+  'TtGhostChatsClear': undefined;
+  'TtGhostAbout': undefined;
+  'TtGhostChatEnable': undefined;
+  'TtGhostChatDisable': undefined;
+  'TtGhostChatOn': undefined;
+  'TtGhostChatOff': undefined;
+  'TtFeaturesChangedMessages': undefined;
+  'TtKeepDeletedMessages': undefined;
+  'TtKeepDeletedMessagesDesc': undefined;
+  'TtKeepEditHistory': undefined;
+  'TtKeepEditHistoryDesc': undefined;
+  'TtNotifyDeletedMessages': undefined;
+  'TtNotifyEditedMessages': undefined;
+  'TtChangedMessagesAbout': undefined;
+  'TtMessageDeleted': undefined;
+  'TtNotifyMedia': undefined;
+  'TtStoreCatalog': undefined;
+  'TtStoreProductTitle': undefined;
+  'TtStoreProductPrice': undefined;
+  'TtStoreProductDescription': undefined;
+  'TtStoreAdd': undefined;
+  'TtStoreSave': undefined;
+  'TtStoreUcPrices': undefined;
+  'TtStoreUcAmount': undefined;
+  'TtStoreAbout': undefined;
+  'TtStoreUcPricesHeader': undefined;
 }
 
 export interface LangPairWithVariables<V = LangVariable> {
@@ -6633,6 +6663,31 @@ export interface LangPairWithVariables<V = LangVariable> {
   'TtFeaturesTitle': {
     'app': V;
   };
+  'TtGhostTimedUntil': {
+    'time': V;
+  };
+  'TtGhostChats': {
+    'count': V;
+  };
+  'TtEditedVersion': {
+    'time': V;
+  };
+  'TtNotifyDeleted': {
+    'name': V;
+    'text': V;
+  };
+  'TtNotifyEdited': {
+    'name': V;
+    'text': V;
+  };
+  'TtStoreProductMessage': {
+    'title': V;
+    'price': V;
+  };
+  'TtStoreUcPriceLine': {
+    'label': V;
+    'price': V;
+  };
 }
 
 export interface LangPairPlural {
@@ -7792,7 +7847,9 @@ export interface LangKeyGroups {
       | 'WalletStakingStatusCompletesIn'
       | 'WalletStakingReturningIn'
       | 'ChannelBoostErrorBoostTooOftenText'
-      | 'LiveLocationUpdatedYesterdayAt';
+      | 'LiveLocationUpdatedYesterdayAt'
+      | 'TtGhostTimedUntil'
+      | 'TtEditedVersion';
     variables: 'time';
   };
   'date,time': {
@@ -7996,7 +8053,8 @@ export interface LangKeyGroups {
       | 'BoostGiftStarsPerUser'
       | 'ConnectedAccountsLimitSubtitle'
       | 'GiveawayStarsPrepaidTitle'
-      | 'SimilarChannelsLimitSubtitle';
+      | 'SimilarChannelsLimitSubtitle'
+      | 'TtGhostChats';
     variables: 'count';
   };
   'duration,time': {
@@ -9195,6 +9253,22 @@ export interface LangKeyGroups {
     keys:
       | 'SpeechDownloadingLanguage';
     variables: 'language' | 'percent';
+  };
+  'name,text': {
+    keys:
+      | 'TtNotifyDeleted'
+      | 'TtNotifyEdited';
+    variables: 'name' | 'text';
+  };
+  'price,title': {
+    keys:
+      | 'TtStoreProductMessage';
+    variables: 'price' | 'title';
+  };
+  'label,price': {
+    keys:
+      | 'TtStoreUcPriceLine';
+    variables: 'label' | 'price';
   };
 }
 

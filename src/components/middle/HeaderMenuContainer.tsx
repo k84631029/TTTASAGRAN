@@ -48,6 +48,7 @@ import {
   selectUser,
   selectUserFullInfo,
 } from '../../global/selectors';
+import { selectSharedSettings } from '../../global/selectors/sharedState';
 import { isUserId } from '../../util/entities/ids';
 import { disableScrolling } from '../../util/scrollLock';
 import { openStoryMediaPicker } from '../../util/storyPosting';
@@ -139,6 +140,7 @@ type StateProps = {
   isBot?: boolean;
   canInviteToBot?: boolean;
   isChatWithSelf?: boolean;
+  ghostChatIds?: string[];
   savedDialog?: ApiChat;
   disallowedGifts?: ApiDisallowedGifts;
   isAccountFrozen?: boolean;
@@ -195,6 +197,7 @@ const HeaderMenuContainer = ({
   isBot,
   canInviteToBot,
   isChatWithSelf,
+  ghostChatIds,
   savedDialog,
   canShowBoostModal,
   disallowedGifts,
@@ -246,6 +249,7 @@ const HeaderMenuContainer = ({
     openAutoDeleteTimerModal,
     openWalletTransferLink,
     openStoryDrafts,
+    setSharedSettingOption,
   } = getActions();
 
   const lang = useLang();
@@ -326,6 +330,18 @@ const HeaderMenuContainer = ({
     } else {
       updateChatMutedState({ chatId, mutedUntil: UNMUTE_TIMESTAMP });
     }
+    closeMenu();
+  });
+
+  const isGhostChat = Boolean(ghostChatIds?.includes(chatId));
+
+  const handleGhostToggle = useLastCallback(() => {
+    setSharedSettingOption({
+      ghostChatIds: isGhostChat
+        ? ghostChatIds?.filter((id) => id !== chatId)
+        : [...(ghostChatIds || []), chatId],
+    });
+    showNotification({ message: { key: isGhostChat ? 'TtGhostChatOff' : 'TtGhostChatOn' } });
     closeMenu();
   });
 
@@ -786,6 +802,14 @@ const HeaderMenuContainer = ({
               {lang('VideoCall')}
             </MenuItem>
           )}
+          {!isChatWithSelf && (
+            <MenuItem
+              icon={isGhostChat ? 'eye' : 'eye-crossed'}
+              onClick={handleGhostToggle}
+            >
+              {lang(isGhostChat ? 'TtGhostChatDisable' : 'TtGhostChatEnable')}
+            </MenuItem>
+          )}
           {canMute && (isMuted ? (
             <MenuItem
               icon="unmute"
@@ -1048,6 +1072,7 @@ export default memo(withGlobal<OwnProps>(
 
     return {
       chat,
+      ghostChatIds: selectSharedSettings(global).ghostChatIds,
       isMuted: getIsChatMuted(chat, selectNotifyDefaults(global), selectNotifyException(global, chat.id)),
       isPrivate,
       isTopic: chat?.isForum && !isMainThread,

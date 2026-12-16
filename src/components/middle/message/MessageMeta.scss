@@ -67,6 +67,10 @@
     margin-inline-end: 0.1875rem;
   }
 
+  .message-locally-deleted {
+    color: var(--color-error);
+  }
+
   .message-imported,
   .message-signature {
     overflow: hidden;

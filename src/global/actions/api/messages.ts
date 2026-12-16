@@ -100,6 +100,7 @@ import {
   runForFocusedTabs,
   splitMessagesForForwarding,
 } from '../../helpers';
+import { markOwnDeletions } from '../../helpers/ownDeletions';
 import { getSuggestedPostTopUp } from '../../helpers/payments';
 import { isApiPeerUser } from '../../helpers/peers';
 import {
@@ -206,6 +207,7 @@ import {
   selectWebPage,
 } from '../../selectors';
 import { makeTrackKeyFromItem, selectPlaybackMedia } from '../../selectors/audioPlayer';
+import { selectIsGhostChat } from '../../selectors/sharedState';
 import {
   selectDraft,
   selectEditingId,
@@ -1394,6 +1396,7 @@ addActionHandler('deleteMessages', (global, actions, payload): ActionReturnType 
     return;
   }
 
+  markOwnDeletions(chatId, messageIds);
   void callApi('deleteMessages', { chat, messageIds: messageIdsToDelete, shouldDeleteForAll });
 
   const editingId = selectEditingId(global, chatId, threadId);
@@ -1721,6 +1724,7 @@ addActionHandler('sendMessageAction', async (global, actions, payload): Promise<
   const { action, chatId, threadId } = payload;
   if (global.connectionState !== 'connectionStateReady') return;
   if (selectIsChatWithSelf(global, chatId)) return;
+  if (selectIsGhostChat(global, chatId)) return;
 
   const chat = selectChat(global, chatId)!;
   if (!chat || chat.isMonoforum) return;
@@ -1759,11 +1763,13 @@ addActionHandler('markMessageListRead', (global, actions, payload): ActionReturn
     return undefined;
   }
 
-  runDebouncedForMarkRead(() => {
-    void callApi('markMessageListRead', {
-      chat, threadId, maxId,
+  if (!selectIsGhostChat(global, chatId)) {
+    runDebouncedForMarkRead(() => {
+      void callApi('markMessageListRead', {
+        chat, threadId, maxId,
+      });
     });
-  });
+  }
 
   if (chatId === SERVICE_NOTIFICATIONS_USER_ID) {
     global = {
@@ -1801,7 +1807,7 @@ const pendingMediaReadIdsByChat = new Map<string, Set<number>>();
 addActionHandler('markMessagesRead', async (global, actions, payload): Promise<void> => {
   const { chatId, messageIds } = payload;
   const chat = selectChat(global, chatId);
-  if (!chat) {
+  if (!chat || selectIsGhostChat(global, chatId)) {
     return;
   }
 

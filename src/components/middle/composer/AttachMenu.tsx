@@ -5,7 +5,7 @@ import {
 import { getActions } from '../../../global';
 
 import type { ApiAttachMenuPeerType, ApiFormattedText, ApiMessage } from '../../../api/types';
-import type { GlobalState } from '../../../global/types';
+import type { GlobalState, TtProduct } from '../../../global/types';
 import type { MessageListType, ThemeKey, ThreadId } from '../../../types';
 
 import {
@@ -19,6 +19,7 @@ import {
   getMessageVideo, getMessageVoice,
 } from '../../../global/helpers';
 import { selectOldWalletBotId } from '../../../global/selectors';
+import { selectStoreProducts, selectStoreUcPrices } from '../../../global/selectors/sharedState';
 import { IS_TOUCH_ENV } from '../../../util/browser/windowEnvironment';
 import buildClassName from '../../../util/buildClassName';
 import { getDebugLogs } from '../../../util/debugConsole';
@@ -69,6 +70,7 @@ export type OwnProps = {
   menuPositionX: 'left' | 'right';
   onFileSelect: (files: File[], shouldSendAsFile?: boolean) => void;
   onDateInsert: (text: ApiFormattedText) => void;
+  onTextInsert: (text: ApiFormattedText) => void;
   onTodoListCreate: NoneToVoidFunction;
   onRichInputExpand: NoneToVoidFunction;
   onMenuOpen: NoneToVoidFunction;
@@ -103,6 +105,7 @@ const AttachMenu = ({
   menuPositionX,
   onFileSelect,
   onDateInsert,
+  onTextInsert,
   onMenuOpen,
   onMenuClose,
   onTodoListCreate,
@@ -115,6 +118,8 @@ const AttachMenu = ({
     openWalletTransferLink,
   } = getActions();
   const oldWalletBotId = useSelector(selectOldWalletBotId);
+  const storeProducts = useSelector(selectStoreProducts);
+  const storeUcPrices = useSelector(selectStoreUcPrices);
   const [isAttachMenuOpen, openAttachMenu, closeAttachMenu] = useFlag();
   const [handleMouseEnter, handleMouseLeave, markMouseInside] = useMouseInside(isAttachMenuOpen, closeAttachMenu);
   const [isDateModalOpen, openDateModal, closeDateModal] = useFlag();
@@ -200,6 +205,16 @@ const AttachMenu = ({
   }, [attachBots, chatId, peerType, oldWalletBotId]);
 
   const lang = useLang();
+
+  const handleProductInsert = useLastCallback((product: TtProduct) => {
+    const text = lang('TtStoreProductMessage', { title: product.title, price: product.price });
+    onTextInsert({ text: product.description ? `${text}\n${product.description}` : text });
+  });
+
+  const handleUcPricesInsert = useLastCallback(() => {
+    const lines = storeUcPrices!.map(({ label, price }) => lang('TtStoreUcPriceLine', { label, price }));
+    onTextInsert({ text: [lang('TtStoreUcPricesHeader'), ...lines].join('\n') });
+  });
 
   const handleDateMenuClick = useLastCallback(() => {
     closeAttachMenu();
@@ -325,6 +340,20 @@ const AttachMenu = ({
             )}
             {canSendMoney && !editingMessage && (
               <MenuItem icon="gram-outline" onClick={handleSendGram}>{lang('WalletSendMoney')}</MenuItem>
+            )}
+
+            {canInsertDate && !editingMessage && Boolean(storeUcPrices?.length || storeProducts?.length) && (
+              <>
+                <MenuSeparator />
+                {Boolean(storeUcPrices?.length) && (
+                  <MenuItem icon="sort-by-price" onClick={handleUcPricesInsert}>{lang('TtStoreUcPrices')}</MenuItem>
+                )}
+                {storeProducts?.map((product) => (
+                  <MenuItem key={product.id} icon="tag" onClick={() => handleProductInsert(product)}>
+                    {product.title}
+                  </MenuItem>
+                ))}
+              </>
             )}
 
             {!editingMessage && !canEditMedia && !isScheduled && Boolean(bots?.length) && (

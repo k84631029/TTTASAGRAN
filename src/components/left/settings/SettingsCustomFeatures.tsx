@@ -7,6 +7,7 @@ import type { RegularLangKey } from '../../../types/language';
 import type { IconBackdropColor } from '../../gili/primitives/IconBackdrop';
 
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
+import { formatDateTime } from '../../../util/localization/dateFormat';
 
 import useHistoryBack from '../../../hooks/useHistoryBack';
 import useLang from '../../../hooks/useLang';
@@ -14,18 +15,18 @@ import useLang from '../../../hooks/useLang';
 import Island, { IslandDescription, IslandTitle } from '../../gili/layout/Island';
 import Row, { RowDividerInset, RowIcon } from '../../gili/layout/Row';
 import Switch from '../../gili/primitives/Switch';
+import SettingsStoreTools from './SettingsStoreTools';
 
 type OwnProps = {
   isActive?: boolean;
   onReset: () => void;
 };
 
-type StateProps = Pick<SharedSettings,
-  'shouldShowMessageSeconds' | 'shouldConfirmRecordingSend' | 'shouldShowPeerIds' | 'shouldHideStories'
-  | 'shouldHideGiftButton'
->;
+type FeatureKey = 'shouldShowMessageSeconds' | 'shouldConfirmRecordingSend' | 'shouldShowPeerIds'
+  | 'shouldHideStories' | 'shouldHideGiftButton' | 'shouldKeepDeletedMessages' | 'shouldKeepEditHistory'
+  | 'shouldNotifyDeletedMessages' | 'shouldNotifyEditedMessages';
 
-type FeatureKey = keyof StateProps;
+type StateProps = Pick<SharedSettings, FeatureKey | 'ghostChatIds' | 'ghostUntil'>;
 
 type FeatureRow = {
   key: FeatureKey;
@@ -34,6 +35,8 @@ type FeatureRow = {
   titleKey: RegularLangKey;
   subtitleKey?: RegularLangKey;
 };
+
+const GHOST_DURATION_MS = 60 * 60 * 1000;
 
 const MESSAGE_FEATURES: FeatureRow[] = [
   {
@@ -60,8 +63,39 @@ const INTERFACE_FEATURES: FeatureRow[] = [
   },
 ];
 
+const CHANGED_MESSAGE_FEATURES: FeatureRow[] = [
+  {
+    key: 'shouldKeepDeletedMessages',
+    icon: 'delete',
+    color: 'red',
+    titleKey: 'TtKeepDeletedMessages',
+    subtitleKey: 'TtKeepDeletedMessagesDesc',
+  },
+  {
+    key: 'shouldKeepEditHistory',
+    icon: 'edit',
+    color: 'orange',
+    titleKey: 'TtKeepEditHistory',
+    subtitleKey: 'TtKeepEditHistoryDesc',
+  },
+  {
+    key: 'shouldNotifyDeletedMessages',
+    icon: 'notifications-filled',
+    color: 'red',
+    titleKey: 'TtNotifyDeletedMessages',
+  },
+  {
+    key: 'shouldNotifyEditedMessages',
+    icon: 'notifications-filled',
+    color: 'orange',
+    titleKey: 'TtNotifyEditedMessages',
+  },
+];
+
 const SettingsCustomFeatures = ({
   isActive,
+  ghostChatIds,
+  ghostUntil,
   onReset,
   ...settings
 }: OwnProps & StateProps) => {
@@ -74,10 +108,21 @@ const SettingsCustomFeatures = ({
     onBack: onReset,
   });
 
+  const isTimedGhostActive = Boolean(ghostUntil && ghostUntil > Date.now());
+  const ghostChatCount = ghostChatIds?.length || 0;
+
   function toggleFeature(key: FeatureKey, isChecked: boolean) {
-    const update: StateProps = {};
+    const update: Partial<StateProps> = {};
     update[key] = !isChecked;
     setSharedSettingOption(update);
+  }
+
+  function toggleTimedGhost() {
+    setSharedSettingOption({ ghostUntil: isTimedGhostActive ? undefined : Date.now() + GHOST_DURATION_MS });
+  }
+
+  function clearGhostChats() {
+    setSharedSettingOption({ ghostChatIds: [] });
   }
 
   function renderFeature({
@@ -108,6 +153,39 @@ const SettingsCustomFeatures = ({
       <Island>
         {INTERFACE_FEATURES.map(renderFeature)}
       </Island>
+
+      <IslandTitle>{lang('TtFeaturesGhost')}</IslandTitle>
+      <Island>
+        <Row
+          before={<RowIcon name="eye-crossed" color="gray" />}
+          title={lang('TtGhostTimed')}
+          subtitle={isTimedGhostActive
+            ? lang('TtGhostTimedUntil', { time: formatDateTime(lang, new Date(ghostUntil!), { time: 'short' }) })
+            : lang('TtGhostTimedDesc')}
+          after={<Switch id="ghostUntil" checked={isTimedGhostActive} />}
+          dividerInset={RowDividerInset.IconRegular}
+          onClick={toggleTimedGhost}
+        />
+        <Row
+          before={<RowIcon name="eye-crossed" color="purple" />}
+          title={lang('TtGhostChats', { count: ghostChatCount })}
+          subtitle={lang('TtGhostChatsDesc')}
+          after={ghostChatCount ? lang('TtGhostChatsClear') : undefined}
+          dividerInset={RowDividerInset.IconRegular}
+          isStatic={!ghostChatCount}
+          onClick={ghostChatCount ? clearGhostChats : undefined}
+        />
+      </Island>
+      <IslandDescription>{lang('TtGhostAbout')}</IslandDescription>
+
+      <IslandTitle>{lang('TtFeaturesChangedMessages')}</IslandTitle>
+      <Island>
+        {CHANGED_MESSAGE_FEATURES.map(renderFeature)}
+      </Island>
+      <IslandDescription>{lang('TtChangedMessagesAbout')}</IslandDescription>
+
+      <SettingsStoreTools />
+
       <IslandDescription>{lang('TtFeaturesAbout')}</IslandDescription>
     </div>
   );
@@ -121,6 +199,12 @@ export default memo(withGlobal<OwnProps>(
       shouldShowPeerIds,
       shouldHideStories,
       shouldHideGiftButton,
+      shouldKeepDeletedMessages,
+      shouldKeepEditHistory,
+      shouldNotifyDeletedMessages,
+      shouldNotifyEditedMessages,
+      ghostChatIds,
+      ghostUntil,
     } = selectSharedSettings(global);
 
     return {
@@ -129,6 +213,12 @@ export default memo(withGlobal<OwnProps>(
       shouldShowPeerIds,
       shouldHideStories,
       shouldHideGiftButton,
+      shouldKeepDeletedMessages,
+      shouldKeepEditHistory,
+      shouldNotifyDeletedMessages,
+      shouldNotifyEditedMessages,
+      ghostChatIds,
+      ghostUntil,
     };
   },
 )(SettingsCustomFeatures));
